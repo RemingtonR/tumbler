@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumbler gacha</title>
+<meta name="claude:search" content="A playful phone camera game: snap a photo of anything and the app judges how close it is to a big insulated tumbler with a handle and straw. The closer the match, the better your odds on a gacha-style card pull from Common through Legendary up to Beyond Comprehension, 20 tiers. Dark-mode trading card theme; each pull deals a face-down card whose glowing border climbs through rarity colours before it flips over, with bigger effects for rarer tiers, rarity cards and a Collection tab sorted by rarity where tapping a card opens it full size, like a gacha pull or loot box opener.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tumbler Gacha">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#111318;--panel:#1b1e25;--ink:#f1f2f5;--soft:#9aa1ae;
+--teal:#2dd4bf;--pink:#ff5c93;--line:#2c313c}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.locked{overflow:hidden}
+[hidden]{display:none!important}
+#view-draw{display:flex;flex-direction:column}
+.has-result .sub,.has-result .machine{display:none}
+.has-result #result{order:-1}
+.has-result h1{order:-2;font-size:28px;margin-bottom:10px}
+#result{overflow:hidden;margin:0 -16px;padding:0 16px}
+main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:40px;line-height:1.05;margin:6px 0 4px;font-weight:700}
+.sub{color:var(--soft);margin:0 0 16px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:999px;min-height:52px;padding:0 24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,.btn:focus-within{outline:3px solid var(--teal);outline-offset:3px}
+.big{background:var(--teal);color:#0c1f1c;font-size:20px;width:100%;box-shadow:0 6px 0 #179e8c}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #179e8c}
+.ghost{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+.card{background:#1b1e25}
+button:disabled{opacity:.5;cursor:default}
+label.busy,label.wait{opacity:.5;pointer-events:none}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+.machine{display:block;width:100%;max-width:320px;margin:0 auto 18px;overflow:visible}
+.shake{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}100%{transform:rotate(-2deg)}}
+.status{text-align:center;color:var(--soft);min-height:26px;margin:10px 0}
+.card{background:var(--panel);border-radius:24px;padding:14px;border:6px solid var(--c,#aaa);box-shadow:0 0 0 0 var(--c);position:relative;overflow:hidden;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.card.glow{animation:pop .5s cubic-bezier(.2,1.6,.4,1),glow 1.6s ease-in-out infinite alternate}
+@keyframes pop{from{transform:rotateY(-90deg) scale(1.1)}}
+@keyframes glow{to{box-shadow:0 0 34px 6px var(--c)}}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.tier{font-size:clamp(26px,8vw,36px);font-weight:700;color:var(--c);line-height:1.1;margin:10px 0 0;text-align:center}
+.tnum{text-align:center;margin:0;color:var(--soft);font-size:15px}
+.pips{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;margin:6px 0 0}
+.pips i{height:8px;border-radius:4px;background:var(--line)}
+.odds .hit span:first-child{font-weight:700;color:var(--c)}
+.rainbow{border-image:linear-gradient(var(--a,0deg),#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff,#ff2b5e) 1;border-radius:0;animation:pop .5s cubic-bezier(.2,1.6,.4,1),hue 2.5s linear infinite}
+.rainbow .tier{background:linear-gradient(90deg,#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes hue{to{--a:360deg}}
+.meter{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#a78bfa);width:0;transition:width 1.2s}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--soft)}
+.quote{text-align:center;margin:10px 0 2px;font-size:18px}
+.odds{display:grid;gap:4px;margin:12px 0 0;font-size:14px}
+.odds div{display:grid;grid-template-columns:128px minmax(0,1fr) 40px;gap:8px;align-items:center}
+.odds b{height:10px;border-radius:5px;background:var(--c);display:block}
+.acts{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}.acts>*{flex:1}
+h2{font-size:24px;margin:28px 0 10px}
+.tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);max-width:560px;margin:0 auto}
+.tabs button{min-height:44px;background:var(--panel);color:var(--soft);border:2px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--teal);color:#0c1f1c;border-color:var(--teal)}
+.tabs span{opacity:.8;font-weight:400}
+.thead{display:flex;align-items:baseline;gap:8px;margin:22px 0 8px;color:var(--c);font-weight:700;font-size:20px}
+.thead small{color:var(--soft);font-weight:400;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.grid button{all:unset;cursor:pointer;display:block;border-radius:14px}
+.grid button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.grid figure{transition:transform .15s}.grid button:active figure{transform:scale(.95)}
+.grid .rb figure{border-image:linear-gradient(135deg,#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff) 1;border-radius:0}
+.modal{position:fixed;inset:0;z-index:6;overscroll-behavior:contain;overflow-x:hidden;background:rgba(5,6,9,.85);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.modal[hidden]{display:none}
+.modal .crays{display:none}
+.mbox{position:relative;width:100%;max-width:420px;margin:auto}
+.mclose{position:absolute;top:-8px;right:-8px;z-index:3;width:44px;min-height:44px;padding:0;font-size:28px;line-height:1;background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+.mdate{text-align:center;color:var(--soft);font-size:14px;margin:6px 0 0}
+.grid figure{margin:0;border:4px solid var(--c);border-radius:14px;overflow:hidden;background:var(--panel)}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.grid figcaption{font-size:13px;text-align:center;font-weight:600;color:var(--c);padding:2px}
+.note{font-size:14px;color:var(--soft);text-align:center}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.burst span{position:absolute;width:12px;height:12px;border-radius:3px;top:40%;left:50%;animation:fly 1.4s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+/* reveal stage */
+.stage{position:fixed;inset:0;z-index:4;touch-action:none;display:grid;place-items:center;background:rgba(5,6,9,.72);overflow:hidden;cursor:pointer}
+.stage[hidden]{display:none}
+.stage.deep{background:#05060a}
+.stars-bg{position:absolute;inset:0;opacity:0;transition:opacity .6s;background:
+ radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),
+ radial-gradient(2px 2px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 85% 65%,#fff,transparent),
+ radial-gradient(1.5px 1.5px at 10% 70%,#fff,transparent),radial-gradient(1px 1px at 55% 50%,#fff,transparent),
+ radial-gradient(2px 2px at 90% 90%,#fff,transparent),radial-gradient(1px 1px at 30% 10%,#fff,transparent);background-size:300px 300px;animation:drift 20s linear infinite}
+.deep .stars-bg{opacity:1}
+@keyframes drift{to{background-position:300px 600px}}
+.srays{position:absolute;width:160vmax;height:160vmax;opacity:0;transition:opacity .4s;
+ background:repeating-conic-gradient(from 0deg,var(--c) 0 6deg,transparent 6deg 20deg);
+ -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:spinr 8s linear infinite}
+.stage.rays .srays{opacity:.55}
+.stage.rainbowrays .srays{background:repeating-conic-gradient(#ff2b5e 0 6deg,transparent 6deg 12deg,#ffb000 12deg 18deg,transparent 18deg 24deg,#2fbf71 24deg 30deg,transparent 30deg 36deg,#2fb4f0 36deg 42deg,transparent 42deg 48deg,#a64dff 48deg 54deg,transparent 54deg 60deg);opacity:.7;animation-duration:3s}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.flipbox{perspective:900px}
+.cap{position:relative;width:170px;height:242px;border-radius:16px;display:grid;place-items:center;color:var(--c);
+ background:repeating-linear-gradient(45deg,#151820 0 8px,#232834 8px 16px);border:6px solid var(--c);
+ box-shadow:inset 0 0 0 10px #1b1e25,inset 0 0 0 12px var(--c);
+ animation:drop .7s cubic-bezier(.3,1.5,.5,1) both;transition:border-color .12s,color .12s,box-shadow .12s,filter .2s,transform .35s ease-in;filter:drop-shadow(0 0 0 var(--c))}
+.cap.lit{filter:drop-shadow(0 0 30px var(--c));animation:none}
+.cap.pulse{animation:pulse .16s ease-out}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.cap.rattle{animation:rattle var(--r,.12s) linear infinite}
+@keyframes rattle{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg) translateX(-4px)}75%{transform:rotate(5deg) translateX(4px)}}
+.cap.open{transform:rotateY(90deg) scale(1.15);animation:none}
+@keyframes drop{from{transform:translateY(-70vh) rotate(-25deg) rotateY(180deg)}}
+.slam{position:absolute;margin:0;padding:0 16px;text-align:center;font-size:clamp(40px,13vw,84px);font-weight:700;line-height:1;color:var(--c);opacity:0;text-shadow:0 0 30px var(--c)}
+.slam.go{animation:slam .9s cubic-bezier(.2,1.5,.4,1) forwards}
+.slam.rb{background:linear-gradient(90deg,#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #fff8)}
+@keyframes slam{0%{opacity:0;transform:scale(4)}40%{opacity:1;transform:scale(.92)}60%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+.skip{position:absolute;bottom:24px;margin:0;color:#fff8;font-size:14px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.quake{animation:quake .5s linear}
+@keyframes quake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-6px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+/* card effects by rarity group */
+.cw{position:relative;perspective:1200px}
+.cw .crays{position:absolute;left:50%;top:40%;width:900px;height:900px;margin:-450px 0 0 -450px;pointer-events:none;z-index:0;
+ background:repeating-conic-gradient(var(--c) 0 5deg,transparent 5deg 22deg);opacity:.22;
+ -webkit-mask:radial-gradient(circle,#000 0,transparent 50%);mask:radial-gradient(circle,#000 0,transparent 50%);animation:spinr 14s linear infinite}
+.cw .card{z-index:1}
+.card.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);animation:shine 2.8s ease-in-out .6s infinite;pointer-events:none}
+@keyframes shine{40%,100%{transform:translateX(120%)}}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px var(--c);pointer-events:none;animation:twinkle var(--d,2s) ease-in-out infinite;z-index:2}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) translateY(0)}50%{opacity:1;transform:scale(1.2) translateY(-14px)}}
+.tier.slamin{animation:slam .8s cubic-bezier(.2,1.5,.4,1)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tab-draw" aria-selected="true">Draw</button>
+  <button role="tab" id="tab-coll" aria-selected="false">Collection <span id="ccount"></span></button>
+</nav>
+<main>
+<section id="view-draw">
+<h1>Tumbler gacha</h1>
+<p class="sub">Snap a photo. The more it looks like a Stanley tumbler, the better your pull. Point it at one thing, up close.</p>
+
+<svg class="machine" id="machine" viewBox="0 0 340 300" role="img" aria-label="A fanned deck of face-down cards">
+  <defs>
+    <pattern id="pat" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#151820"/><rect width="8" height="8" fill="#232834"/></pattern>
+    <g id="emb"><path d="M8 6h34l-4 58H12z" fill="currentColor"/><rect x="4" y="0" width="42" height="9" rx="3" fill="currentColor"/><path d="M31 -14l4 15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M42 16c14 0 14 26 0 26" fill="none" stroke="currentColor" stroke-width="6"/></g>
+  </defs>
+<g transform="rotate(-22 170 240)"><rect x="105" y="60" width="130" height="185" rx="12" fill="#1b1e25" stroke="#a64dff" stroke-width="5"/><rect x="117" y="72" width="106" height="161" rx="7" fill="url(#pat)" stroke="#a64dff" stroke-opacity=".5"/><use href="#emb" x="145" y="117" color="#a64dff"/></g><g transform="rotate(22 170 240)"><rect x="105" y="60" width="130" height="185" rx="12" fill="#1b1e25" stroke="#ffb000" stroke-width="5"/><rect x="117" y="72" width="106" height="161" rx="7" fill="url(#pat)" stroke="#ffb000" stroke-opacity=".5"/><use href="#emb" x="145" y="117" color="#ffb000"/></g><g transform="rotate(0 170 230)"><rect x="105" y="50" width="130" height="185" rx="12" fill="#1b1e25" stroke="#2dd4bf" stroke-width="5"/><rect x="117" y="62" width="106" height="161" rx="7" fill="url(#pat)" stroke="#2dd4bf" stroke-opacity=".5"/><use href="#emb" x="145" y="107" color="#2dd4bf"/></g>
+  <path d="M60 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z M280 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z M290 230l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" opacity=".7"/>
+</svg>
+
+<label class="btn big" id="snapLbl" for="file">Take a photo and draw a card</label>
+<input type="file" id="file" accept="image/*" capture="environment">
+<p class="status" id="status" aria-live="polite"></p>
+
+<div id="result"></div>
+</section>
+
+<section id="view-coll" hidden>
+<h1>Collection</h1>
+<p class="sub" id="csum"></p>
+<div id="coll"></div>
+<p class="note" id="empty">Nothing yet. Go find a tumbler!</p>
+</section>
+</main>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Card">
+  <div class="mbox"><button class="mclose" id="mclose" aria-label="Close">×</button><div id="mcard"></div></div>
+</div>
+<div class="stage" id="stage" hidden>
+  <div class="stars-bg"></div><div class="srays"></div>
+  <div class="flipbox"><div class="cap" id="cap"><svg viewBox="-10 -20 70 90" width="64" height="82" aria-hidden="true"><use href="#emb" color="currentColor"/></svg></div></div>
+  <p class="slam" id="slam"></p><p class="skip">Tap to skip</p>
+  <div class="flash" id="flash"></div>
+</div>
+<div class="burst" id="burst"></div>
+<label id="hap" aria-hidden="true" style="position:fixed;left:-99px;width:1px;height:1px;overflow:hidden"><input type="checkbox" switch tabindex="-1"></label>
+
+<script type="module">
+{
+const TIERS=[
+ ['Common','#9aa3ad'],['Uncommon','#2fbf71'],['Rare','#2f8cff'],['Super Rare','#13a8bd'],
+ ['Ultra Rare','#5b6cff'],['Epic','#a64dff'],['Heroic','#e0479e'],['Legendary','#ffb000'],
+ ['Mythic','#ff6a3d'],['Ancient','#b07d12'],['Divine','#e8b400'],['Celestial','#2fb4f0'],
+ ['Cosmic','#6a3dff'],['Transcendent','#b33dff'],['Eternal','#ff3d7f'],['Primordial','#d6452f'],
+ ['Omnipotent','#e6a800'],['Unobtainium','#00c4a0'],['Impossible','#ff2bd6'],['Beyond Comprehension','#ff2b5e']
+].map(([n,c])=>({n,c}));
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let coll=[];
+try{coll=JSON.parse(localStorage.getItem('tg-coll2')||'null');
+  if(!coll){const old=[0,1,2,5,7];coll=JSON.parse(localStorage.getItem('tg-coll')||'[]').map(x=>({...x,t:old[x.t]??0}))}}catch(e){coll=[]}
+
+// Odds: 20 tiers, two per 10% of tumbler match. Tier i is most likely at a score of i*5+2.5,
+// with a bell curve around it so there is always some luck either way.
+function odds(score){
+  const w=TIERS.map((t,i)=>Math.exp(-((score-(i*5+2.5))**2)/(2*6**2))+0.002);
+  const sum=w.reduce((a,b)=>a+b,0);return w.map(x=>x/sum);
+}
+function roll(score){const p=odds(score);let r=Math.random();for(let i=0;i<p.length;i++){if((r-=p[i])<0)return i}return p.length-1}
+
+async function shrink(file,max){
+  const url=URL.createObjectURL(file);
+  const img=new Image();img.src=url;await img.decode();
+  const k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  return c;
+}
+function thumb(canvas){
+  const s=Math.min(canvas.width,canvas.height),t=document.createElement('canvas');t.width=t.height=360;
+  t.getContext('2d').drawImage(canvas,(canvas.width-s)/2,(canvas.height-s)/2,s,s,0,0,360,360);
+  return t.toDataURL('image/jpeg',.72);
+}
+
+// On-device judge: MobileCLIP-S0 image model compared with pre-computed text prompts.
+let session=null,TXT=null,ort=null;
+const ready=(async()=>{
+  ort=await import('./ort/ort.wasm.bundle.min.mjs');
+  ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
+  ort.env.wasm.wasmPaths={wasm:new URL('ort/ort-wasm-simd-threaded.wasm',location.href).href};
+  const tj=fetch('model/text.json').then(r=>r.json());
+  // GitHub Pages serves the raw model; the claude.ai copy stores it as base64 text
+  // (that host only serves certain file types). Try raw first.
+  let res=await fetch('model/vision.onnx').catch(()=>null),b64=false;
+  if(!res||!res.ok){res=await fetch('model/vision.onnx.b64.txt');b64=true}
+  if(!res.ok)throw new Error('model '+res.status);
+  const total=+res.headers.get('content-length')||(b64?30501972:22876479);
+  const rd=res.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    setLoad(Math.min(99,Math.round(got/total*100)))}
+  const raw=new Uint8Array(got);let o=0;for(const p of parts){raw.set(p,o);o+=p.length}
+  let buf=raw;
+  if(b64){
+    const td=new TextDecoder(),C=4*1024*1024,chunks=[];let len=0;
+    for(let i=0;i<raw.length;i+=C){const b=atob(td.decode(raw.subarray(i,i+C)).trim());const u=new Uint8Array(b.length);
+      for(let j=0;j<b.length;j++)u[j]=b.charCodeAt(j);chunks.push(u);len+=u.length}
+    buf=new Uint8Array(len);o=0;for(const u of chunks){buf.set(u,o);o+=u.length}
+  }
+  session=await ort.InferenceSession.create(buf,{executionProviders:['wasm']});
+  TXT=await tj;setLoad(100);
+})();
+function setLoad(p){
+  const lbl=$('snapLbl');
+  if(p<100){lbl.classList.add('wait');$('status').textContent=`Warming up the tumbler detector... ${p}%`}
+  else{lbl.classList.remove('wait');if($('status').textContent.startsWith('Warming'))$('status').textContent=''}
+}
+ready.catch(()=>{$('status').textContent='The tumbler detector could not load. Check the connection and reload the page.'});
+
+const LINES=[
+ [90,['Now that is a proper tumbler.','The real deal. Stay hydrated in style.','A beauty. Every cup holder is jealous.','Textbook tumbler. Well spotted.','That one deserves a spot on the counter.','Hydration, perfected.','Absolutely tumbler-tastic.','A classic. You know your cups.','The tumbler gods smile upon you.','Certified hydration royalty.','That tumbler could hold a whole day of water.','Iconic. Do not lose that lid.']],
+ [70,['So close to tumbler greatness.','Very nearly a tumbler. Very nearly.','That cup has real tumbler energy.','Practically a cousin of the Stanley.','A strong contender. Keep it handy.','Close enough to make the tumbler nervous.','Almost there. Maybe add a straw?','That would look right at home in a cup holder.','Solid choice for the morning commute.','A near miss, and a good-looking one.']],
+ [45,['A worthy drink holder, but not quite.','Tumbler-adjacent. Respect.','Hydration potential detected.','Respectable. Holds a drink, does its job.','Not a tumbler, but a lovely cup all the same.','Good effort. The tumbler is out there somewhere.','Halfway to tumbler territory.','It holds water. That counts for something.','A dependable cup with modest ambitions.','Coffee would approve.']],
+ [20,['That holds a drink... probably.','Tumbler vibes: faint but present.','A distant relative of a tumbler, maybe.','Points for creativity.','Squint and it is almost a tumbler.','The search continues.','Not quite a tumbler. Try the kitchen?','Some cup-like qualities spotted.','An interesting choice. Keep looking.']],
+ [0,['That is not a tumbler, but we love it.','Bold choice. Zero tumbler.','The tumbler detector is confused.','Lovely photo. Not a tumbler, though.','That is many things, but not a tumbler.','Nice try. The tumbler remains at large.','Not a cup in sight. Charming anyway.','A for effort, zero for tumbler.','The detector has questions.','Wrong aisle, but a nice picture.']]];
+let lastLine='';
+function pickLine(score){
+  const pool=LINES.find(([min])=>score>=min)[1];let l;
+  do{l=pool[Math.floor(Math.random()*pool.length)]}while(l===lastLine&&pool.length>1);
+  return lastLine=l;
+}
+
+async function judge(canvas){
+  await ready;
+  const N=256,c=document.createElement('canvas');c.width=c.height=N;
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';
+  const s=Math.min(canvas.width,canvas.height);
+  x.drawImage(canvas,(canvas.width-s)/2,(canvas.height-s)/2,s,s,0,0,N,N);
+  const d=x.getImageData(0,0,N,N).data,px=new Float32Array(3*N*N);
+  for(let i=0;i<N*N;i++){px[i]=d[i*4]/255;px[i+N*N]=d[i*4+1]/255;px[i+2*N*N]=d[i*4+2]/255}
+  const out=await session.run({pixel_values:new ort.Tensor('float32',px,[1,3,N,N])});
+  const e=out.image_embeds.data;let n=0;for(const v of e)n+=v*v;n=Math.sqrt(n);
+  const l=TXT.map(t=>{let a=0;for(let i=0;i<e.length;i++)a+=t.e[i]*e[i];return 100*a/n});
+  const m=Math.max(...l),ex=l.map(v=>Math.exp(v-m)),sum=ex.reduce((a,b)=>a+b,0);
+  let score=0,best=0;ex.forEach((v,i)=>{score+=v/sum*TXT[i].v;if(v>ex[best])best=i});
+  score=Math.round(Math.max(0,Math.min(100,score)));
+  return {score,object:TXT[best].n,comment:pickLine(score)};
+}
+
+function confetti(color,n){
+  const b=$('burst');b.innerHTML=Array.from({length:n},()=>{const a=Math.random()*6.28,r=150+Math.random()*260;
+    return `<span style="background:${Math.random()<.5?color:'#ff5c93'};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px"></span>`}).join('');
+  setTimeout(()=>b.innerHTML='',1600);
+}
+
+// One card's markup, shared by the fresh pull and the collection pop-up.
+function cardHTML(x,extra){
+  const tier=x.t,t=TIERS[tier];
+  return `<div class="cw" style="--c:${t.c}">${tier>=4?'<div class="crays"></div>':''}<div class="card ${tier>=7?'glow':''} ${tier>=8?'shine':''} ${tier>=16?'rainbow':''}" style="--c:${t.c}">
+    <img src="${x.img}" alt="Photo on the card">
+    <p class="tier ${tier>=8?'slamin':''}">${t.n}</p><p class="tnum">Tier ${tier+1} of ${TIERS.length}</p><div class="pips" aria-hidden="true">${TIERS.map((y,i)=>`<i style="${i<=tier?'background:'+y.c:''}"></i>`).join('')}</div>
+    ${x.c?`<p class="quote">${esc(x.c)}</p>`:''}
+    <div class="meter"><i class="bar"></i></div>
+    <div class="row"><span>Tumbler match: <b>${x.s}%</b></span><span>${esc(x.o||'')}</span></div>
+    ${extra||''}
+  </div></div>`;
+}
+function liven(root,x){
+  const card=root.querySelector('.card');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelector('.bar').style.width=x.s+'%'));
+  if(x.t>=12)card.insertAdjacentHTML('beforeend',Array.from({length:x.t>=16?18:10},()=>`<i class="spark" style="left:${5+Math.random()*90}%;top:${5+Math.random()*85}%;--d:${1.4+Math.random()*1.8}s;animation-delay:${-Math.random()*3}s"></i>`).join(''));
+}
+
+function render(res,tier,img){
+  const t=TIERS[tier],p=odds(res.score),x={t:tier,s:res.score,img,c:res.comment,o:res.object};
+  const oddsHTML=`<div class="odds" aria-label="Your odds for this photo">${TIERS.map((y,i)=>p[i]<.005?'':`<div style="--c:${y.c}" class="${i===tier?'hit':''}"><span>${y.n}</span><b style="width:${Math.max(2,p[i]*100)}%"></b><span>${p[i]<.01?'<1':Math.round(p[i]*100)}%</span></div>`).join('')}<p class="note">Every other tier: under 0.5% each</p></div>`;
+  $('result').innerHTML=cardHTML(x,oddsHTML)+`<div class="acts"><button class="ghost" id="again">Re-roll same photo</button><button class="ghost" id="seecoll">See collection</button></div>`;
+  liven($('result'),x);
+  $('view-draw').classList.add('has-result');$('snapLbl').textContent='Take another photo';scrollTo({top:0,behavior:'instant'});
+  $('again').onclick=()=>pull(res,img,true);
+  $('seecoll').onclick=()=>show('collection');
+  confetti(t.c,Math.round(14+tier*tier*0.45));
+  if(tier>=12&&!still){const cw=$('result').querySelector('.cw');cw.classList.add('quake')}
+}
+
+// Collection: grouped by tier, rarest first; newest first inside a tier.
+function drawColl(){
+  $('ccount').textContent=coll.length?`(${coll.length})`:'';
+  $('empty').hidden=coll.length>0;
+  const best=coll.reduce((m,x)=>Math.max(m,x.t),-1);
+  $('csum').textContent=coll.length?`${coll.length} card${coll.length>1?'s':''} · ${new Set(coll.map(x=>x.t)).size} of ${TIERS.length} tiers found · rarest: ${TIERS[best].n}`:'';
+  let h='';
+  for(let t=TIERS.length-1;t>=0;t--){
+    const items=coll.map((x,i)=>[x,i]).filter(([x])=>x.t===t);
+    if(!items.length)continue;
+    h+=`<div class="thead" style="--c:${TIERS[t].c}">${TIERS[t].n} <small>${items.length}</small></div><div class="grid">`+
+      items.map(([x,i])=>`<button data-i="${i}" class="${t>=16?'rb':''}" aria-label="${TIERS[t].n}, ${x.s}% match"><figure style="--c:${TIERS[t].c}"><img src="${x.img}" alt=""><figcaption>${x.s}%</figcaption></figure></button>`).join('')+'</div>';
+  }
+  $('coll').innerHTML=h;
+}
+$('coll').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)openCard(+b.dataset.i,b)});
+let opener=null;
+function openCard(i,from){
+  const x=coll[i];if(!x)return;opener=from;
+  const d=x.d?new Date(x.d).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}):'';
+  $('mcard').innerHTML=cardHTML(x,d?`<p class="mdate">Pulled ${d}</p>`:'');
+  liven($('mcard'),x);
+  $('modal').hidden=false;document.body.classList.add('locked');$('mclose').focus({preventScroll:true});
+}
+function closeCard(){$('modal').hidden=true;$('mcard').innerHTML='';document.body.classList.remove('locked');opener&&opener.focus({preventScroll:true})}
+$('mclose').onclick=closeCard;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeCard()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeCard()});
+
+function save(){
+  for(;;){try{localStorage.setItem('tg-coll2',JSON.stringify(coll));return}catch(e){if(coll.length<2)return;dropOne()}}
+}
+// Keep at most 80 cards: when full, let go of the oldest card of the lowest tier.
+function dropOne(){let k=-1;coll.forEach((x,i)=>{if(k<0||x.t<coll[k].t||(x.t===coll[k].t&&i>k))k=i});coll.splice(k,1)}
+
+// Tabs, with #collection in the address for the collection view.
+function show(v){
+  const c=v==='collection';
+  $('view-draw').hidden=c;$('view-coll').hidden=!c;
+  $('tab-draw').setAttribute('aria-selected',!c);$('tab-coll').setAttribute('aria-selected',c);
+  if((location.hash==='#collection')!==c){try{history.replaceState(null,'',c?'#collection':location.pathname+location.search)}catch(e){}}
+  scrollTo({top:0,behavior:'instant'});
+}
+$('tab-draw').onclick=()=>show('draw');
+$('tab-coll').onclick=()=>show('collection');
+addEventListener('hashchange',()=>show(location.hash==='#collection'?'collection':'draw'));
+
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Buzz: real vibration where the browser allows it (Android), and the iOS 18+
+// switch-toggle trick for a light haptic tick on iPhone. Either may be blocked; both fail silently.
+const canVib=typeof navigator.vibrate==='function';
+function tick(){try{$('hap').click()}catch(e){}}
+function buzz(pattern){
+  if(still)return;
+  if(canVib){try{navigator.vibrate(pattern)}catch(e){}return}
+  let t=0;pattern.forEach((ms,i)=>{if(i%2===0){const n=Math.max(1,Math.round(ms/60));for(let j=0;j<n;j++)setTimeout(tick,t+j*70)}t+=ms+(i%2===0?Math.max(0,Math.round(ms/60)-1)*70:0)});
+}
+let skip=false;
+$('stage').addEventListener('click',()=>{skip=true});
+const nap=ms=>skip?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Card reveal: the face-down card's border climbs through the rarity colours, then it flips.
+// The higher the tier, the longer the climb and the bigger the show.
+async function reveal(tier){
+  if(still)return;
+  skip=false;
+  const st=$('stage'),cap=$('cap'),slam=$('slam'),t=TIERS[tier];
+  st.className='stage';slam.className='slam';slam.textContent='';cap.className='cap';
+  st.style.setProperty('--c',TIERS[0].c);cap.style.setProperty('--c',TIERS[0].c);
+  st.hidden=false;document.body.classList.add('locked');
+  await nap(750);
+  cap.classList.add('lit');
+  for(let k=1;k<=tier;k++){
+    const c=TIERS[k].c;cap.style.setProperty('--c',c);st.style.setProperty('--c',c);
+    cap.classList.remove('pulse');void cap.offsetWidth;cap.classList.add('pulse');
+    if(k>=8)buzz([k>=16?30:k>=12?20:12]);
+    if(k===4)st.classList.add('rays');
+    if(k===12)st.classList.add('deep');
+    if(k===16)st.classList.add('rainbowrays');
+    await nap(55+320*(k/Math.max(tier,1))**3);
+  }
+  cap.classList.remove('pulse');
+  cap.style.setProperty('--r',tier>=12?'.06s':tier>=6?'.09s':'.13s');
+  cap.classList.add('rattle');
+  await nap(450+tier*25);
+  cap.classList.remove('rattle');
+  if(tier>=16){
+    cap.style.opacity=0;
+    slam.textContent=t.n;slam.style.setProperty('--c',t.c);slam.classList.add('go','rb');
+    st.classList.remove('quake');void st.offsetWidth;st.classList.add('quake');
+    buzz([120,60,120,60,300]);
+    await nap(1300);
+    cap.style.opacity='';
+  }
+  if(tier>=8){const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+  if(tier>=16)buzz([200,80,200,80,400]);else if(tier>=12)buzz([90,50,90,50,180]);else if(tier>=8)buzz([80,40,120]);
+  cap.classList.add('open');
+  await nap(330);
+  st.hidden=true;cap.className='cap';document.body.classList.remove('locked');
+}
+
+async function pull(res,img,reroll){
+  $('again')&&($('again').disabled=true);
+  $('machine').classList.add('shake');$('status').textContent='Shuffling the deck...';
+  await wait(800);
+  $('machine').classList.remove('shake');
+  const tier=roll(res.score);
+  $('status').textContent='';
+  await reveal(tier);
+  render(res,tier,img);
+  coll.unshift({t:tier,s:res.score,img,c:res.comment,o:res.object,d:Date.now()});while(coll.length>80)dropOne();save();drawColl();
+}
+
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('result').innerHTML='';$('view-draw').classList.remove('has-result');scrollTo({top:0,behavior:'instant'});$('snapLbl').classList.add('busy');
+  $('machine').classList.add('shake');$('status').textContent='Checking how tumbler-y that is...';
+  try{
+    const canvas=await shrink(f,768);
+    const res=await judge(canvas);
+    await pull(res,thumb(canvas));
+  }catch(err){
+    $('machine').classList.remove('shake','spin');
+    $('status').textContent='Something went wrong reading that photo. Try another one.';
+  }
+  $('snapLbl').classList.remove('busy');
+});
+
+// Cards saved before flavour text was stored get one now, picked from their match score.
+{let changed=false;coll.forEach((x,i)=>{if(!x.c){const pool=LINES.find(([min])=>x.s>=min)[1];x.c=pool[i%pool.length];changed=true}});if(changed)save()}
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+drawColl();
+if(location.hash==='#collection')show('collection');
+}
+</script>
+</body>
+</html>

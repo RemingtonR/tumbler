@@ -1,0 +1,32 @@
+// Offline support: the big model and runtime files are cached after the first visit,
+// so the app opens fast and works without signal. The page itself is fetched fresh
+// when online, so updates show up straight away.
+const CACHE = 'tumbler-v1';
+const BIG = ['model/vision.onnx', 'model/text.json', 'ort/ort.wasm.bundle.min.mjs', 'ort/ort-wasm-simd-threaded.wasm'];
+
+self.addEventListener('install', e => { self.skipWaiting(); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const path = new URL(req.url).pathname;
+  const big = BIG.some(b => path.endsWith(b)) || path.includes('/icons/');
+  if (big) {
+    // cache first
+    e.respondWith(caches.open(CACHE).then(async c => {
+      const hit = await c.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) c.put(req, res.clone());
+      return res;
+    }));
+  } else {
+    // network first, fall back to cache when offline
+    e.respondWith(fetch(req).then(res => {
+      if (res.ok) caches.open(CACHE).then(c => c.put(req, res.clone()));
+      return res;
+    }).catch(() => caches.match(req)));
+  }
+});
