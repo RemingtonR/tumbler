@@ -113,17 +113,17 @@ h2{font-size:24px;margin:28px 0 10px}
 .deep .stars-bg{opacity:1}
 @keyframes drift{to{background-position:300px 600px}}
 .srays{position:absolute;width:160vmax;height:160vmax;opacity:0;transition:opacity .4s;
- background:repeating-conic-gradient(from 0deg,var(--c) 0 6deg,transparent 6deg 20deg);
+ background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.5) 0 6deg,transparent 6deg 20deg);
  -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:spinr 8s linear infinite}
-.stage.rays .srays{opacity:.55}
+.stage.rays .srays{opacity:.18}
 .stage.rainbowrays .srays{background:repeating-conic-gradient(#ff2b5e 0 6deg,transparent 6deg 12deg,#ffb000 12deg 18deg,transparent 18deg 24deg,#2fbf71 24deg 30deg,transparent 30deg 36deg,#2fb4f0 36deg 42deg,transparent 42deg 48deg,#a64dff 48deg 54deg,transparent 54deg 60deg);opacity:.7;animation-duration:3s}
 @keyframes spinr{to{transform:rotate(360deg)}}
 .flipbox{perspective:900px}
 .cap{position:relative;width:170px;height:242px;border-radius:16px;display:grid;place-items:center;color:var(--c);
  background:repeating-linear-gradient(45deg,#151820 0 8px,#232834 8px 16px);border:6px solid var(--c);
  box-shadow:inset 0 0 0 10px #1b1e25,inset 0 0 0 12px var(--c);
- animation:drop .7s cubic-bezier(.3,1.5,.5,1) both;transition:border-color .12s,color .12s,box-shadow .12s,filter .2s,transform .35s ease-in;filter:drop-shadow(0 0 0 var(--c))}
-.cap.lit{filter:drop-shadow(0 0 30px var(--c));animation:none}
+ animation:drop .7s cubic-bezier(.3,1.5,.5,1) both;transition:border-color .3s,color .3s,box-shadow .3s,filter .3s,transform .35s ease-in;filter:drop-shadow(0 0 0 var(--c))}
+.cap.lit{filter:drop-shadow(0 0 16px var(--c));animation:none}
 .cap.pulse{animation:pulse .16s ease-out}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .cap.rattle{animation:rattle var(--r,.12s) linear infinite}
@@ -136,10 +136,10 @@ h2{font-size:24px;margin:28px 0 10px}
 @keyframes slam{0%{opacity:0;transform:scale(4)}40%{opacity:1;transform:scale(.92)}60%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
 .skip{position:absolute;bottom:24px;margin:0;color:#fff8;font-size:14px}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.flash.go{animation:flash .7s ease-out}
-@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:0}30%{opacity:.3}100%{opacity:0}}
 .quake{animation:quake .5s linear}
-@keyframes quake{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-6px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+@keyframes quake{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px)}}
 /* card effects by rarity group */
 .cw{position:relative;perspective:1200px}
 .cw .crays{position:absolute;left:50%;top:40%;width:900px;height:900px;margin:-450px 0 0 -450px;pointer-events:none;z-index:0;
@@ -177,11 +177,11 @@ h2{font-size:24px;margin:28px 0 10px}
 @keyframes shard{0%,100%{transform:translate(0,0) rotate(0) scale(var(--s));opacity:.2}50%{transform:translate(12px,-22px) rotate(180deg) scale(var(--s));opacity:1}}
 /* Impossible: glitching magenta/cyan frame and title */
 .fx-18{--frame:linear-gradient(90deg,#ff2bd6,#00e5ff,#ff2bd6);--fs:1.2s;background:repeating-linear-gradient(0deg,rgba(255,43,214,.05) 0 2px,transparent 2px 5px),#1b1e25}
-.fx-18::before{animation:glitchf 2.6s steps(1) infinite}
-@keyframes glitchf{0%,100%{transform:none;filter:none}92%{transform:translate(3px,-2px);filter:hue-rotate(90deg)}94%{transform:translate(-4px,2px)}96%{transform:none;filter:hue-rotate(-60deg)}}
-.fx-18 .tier{animation:glitcht 2.2s steps(1) infinite}
-@keyframes glitcht{0%,100%{text-shadow:none;transform:none}90%{text-shadow:-3px 0 #00e5ff,3px 0 #ff2bd6;transform:translateX(2px)}93%{text-shadow:3px 0 #00e5ff,-3px 0 #ff2bd6;transform:translateX(-3px) skewX(-8deg)}96%{text-shadow:-2px 0 #00e5ff,2px 0 #ff2bd6;transform:none}}
-.fx-18 .pt{width:8px;height:8px;background:var(--pc,#00e5ff);--pa:blink}
+.fx-18::before{animation:glitchf 4s steps(1) infinite}
+@keyframes glitchf{0%,100%{transform:none}94%{transform:translate(2px,-1px)}97%{transform:none}}
+.fx-18 .tier{animation:glitcht 4s steps(1) infinite}
+@keyframes glitcht{0%,100%{text-shadow:-1px 0 #00e5ff,1px 0 #ff2bd6;transform:none}94%{text-shadow:-2px 0 #00e5ff,2px 0 #ff2bd6;transform:translateX(1px)}97%{text-shadow:-1px 0 #00e5ff,1px 0 #ff2bd6;transform:none}}
+.fx-18 .pt{width:8px;height:8px;background:var(--pc,#00e5ff);--pa:blink;animation-duration:calc(var(--d)*1.6)}
 .fx-18 .pt:nth-child(odd){--pc:#ff2bd6}
 @keyframes blink{0%,100%{opacity:0}45%,55%{opacity:.9}50%{transform:translateX(6px)}}
 /* Beyond Comprehension: rainbow frame, living nebula, orbiting lights */
@@ -192,14 +192,14 @@ h2{font-size:24px;margin:28px 0 10px}
 @keyframes orbit{from{transform:rotate(0) translateX(calc(var(--s)*150px)) rotate(0)}to{transform:rotate(360deg) translateX(calc(var(--s)*150px)) rotate(-360deg)}}
 .fx .quote,.fx .row,.fx .tnum{position:relative;z-index:2}
 /* top-tier reveal backgrounds */
-.sbg{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none;overflow:hidden}
+.sbg{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none;overflow:hidden}
 .sbg::before,.sbg::after{content:"";position:absolute;inset:-20%}
 .stage[class*=" bg1"] .sbg{opacity:1}
 .stage[class*=" bg1"] .srays{opacity:0}
 .stage[class*=" bg1"]:not(.bg19) .stars-bg{opacity:0}
 /* Primordial: lava glow from below, rising embers, heat haze */
-.bg15 .sbg{background:radial-gradient(90% 55% at 50% 110%,#ff5a00,#9c1c00 40%,#2a0600 70%,#0d0302);animation:lavapulse 1.6s ease-in-out infinite alternate}
-@keyframes lavapulse{to{filter:brightness(1.25) saturate(1.2)}}
+.bg15 .sbg{background:radial-gradient(90% 55% at 50% 110%,#e65100,#8a1a00 40%,#2a0600 70%,#0d0302);animation:lavapulse 4s ease-in-out infinite alternate}
+@keyframes lavapulse{to{filter:brightness(1.08)}}
 .bg15 .sbg::before{background:radial-gradient(3px 3px at 10% 20%,#ffd27a,transparent),radial-gradient(2px 2px at 30% 60%,#ffb000,transparent),radial-gradient(3px 3px at 55% 35%,#ff7a1a,transparent),radial-gradient(2px 2px at 75% 75%,#ffd27a,transparent),radial-gradient(3px 3px at 90% 45%,#ff7a1a,transparent),radial-gradient(2px 2px at 45% 90%,#ffb000,transparent);background-size:220px 260px;animation:rise 3s linear infinite}
 @keyframes rise{to{background-position:30px -520px}}
 .bg15 .sbg::after{background:repeating-linear-gradient(0deg,rgba(255,120,0,.08) 0 3px,transparent 3px 14px);animation:haze 2.5s ease-in-out infinite alternate}
@@ -216,17 +216,17 @@ h2{font-size:24px;margin:28px 0 10px}
  linear-gradient(-60deg,transparent 48%,rgba(159,255,240,.14) 50%,transparent 52%),
  linear-gradient(0deg,transparent 48%,rgba(0,196,160,.12) 50%,transparent 52%);background-size:120px 208px;animation:facet 10s linear infinite}
 @keyframes facet{to{background-position:120px 208px}}
-.bg17 .sbg::after{background:linear-gradient(105deg,transparent 40%,rgba(233,255,251,.35) 50%,transparent 60%);background-size:250% 100%;animation:sweep 2.2s ease-in-out infinite}
+.bg17 .sbg::after{background:linear-gradient(105deg,transparent 40%,rgba(233,255,251,.15) 50%,transparent 60%);background-size:250% 100%;animation:sweep 5s ease-in-out infinite}
 @keyframes sweep{from{background-position:120% 0}to{background-position:-120% 0}}
 /* Impossible: broken signal, scanlines and glitch bars */
-.bg18 .sbg{background:#07000a;animation:jit 1.8s steps(1) infinite}
-@keyframes jit{0%,100%{transform:none}91%{transform:translate(6px,-3px);filter:hue-rotate(80deg)}94%{transform:translate(-8px,2px)}97%{transform:none;filter:invert(.1)}}
+.bg18 .sbg{background:#07000a;animation:jit 4s ease-in-out infinite}
+@keyframes jit{0%,100%{transform:none}50%{transform:translate(2px,-1px)}}
 .bg18 .sbg::before{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
-.bg18 .sbg::after{background:linear-gradient(transparent 12%,rgba(255,43,214,.5) 12% 14%,transparent 14% 37%,rgba(0,229,255,.45) 37% 38%,transparent 38% 61%,rgba(255,43,214,.35) 61% 65%,transparent 65% 82%,rgba(0,229,255,.5) 82% 83%,transparent 83%);background-size:100% 300%;animation:bars .9s steps(6) infinite}
+.bg18 .sbg::after{background:linear-gradient(transparent 12%,rgba(255,43,214,.5) 12% 14%,transparent 14% 37%,rgba(0,229,255,.45) 37% 38%,transparent 38% 61%,rgba(255,43,214,.35) 61% 65%,transparent 65% 82%,rgba(0,229,255,.5) 82% 83%,transparent 83%);background-size:100% 300%;opacity:.35;animation:bars 9s linear infinite}
 @keyframes bars{to{background-position:0 300%}}
 /* Beyond Comprehension: drifting nebula and warping stars */
 .bg19 .sbg{background:radial-gradient(45% 35% at 25% 30%,rgba(166,77,255,.55),transparent),radial-gradient(50% 40% at 75% 65%,rgba(47,180,240,.45),transparent),radial-gradient(40% 30% at 55% 15%,rgba(255,43,94,.4),transparent),radial-gradient(35% 30% at 30% 85%,rgba(255,176,0,.35),transparent),#05040c;background-size:180% 180%;animation:nebula 8s ease-in-out infinite alternate}
-.bg19 .sbg::before{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 85% 65%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 70%,#fff,transparent),radial-gradient(1px 1px at 55% 50%,#fff,transparent);background-size:160px 160px;animation:warp 2.4s ease-in infinite}
+.bg19 .sbg::before{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 85% 65%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 70%,#fff,transparent),radial-gradient(1px 1px at 55% 50%,#fff,transparent);background-size:160px 160px;animation:warp 4s ease-in infinite}
 @keyframes warp{from{transform:scale(.6);opacity:0}30%{opacity:1}to{transform:scale(2.2);opacity:0}}
 .bg19 .sbg::after{inset:auto;left:50%;top:50%;width:120vmin;height:120vmin;margin:-60vmin 0 0 -60vmin;border-radius:50%;background:conic-gradient(from var(--a),#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff,#ff2b5e);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 62%,transparent 64%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 62%,transparent 64%);animation:hue 3s linear infinite;opacity:.8}
 .stage[class*=" bg1"] .cap,.stage[class*=" bg1"] .slam{z-index:1}
@@ -234,7 +234,7 @@ h2{font-size:24px;margin:28px 0 10px}
 .slam.sl15{background:linear-gradient(180deg,#ffe08a,#ff7a1a 55%,#b31d00);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #ff3d00)}
 .slam.sl16{background:linear-gradient(180deg,#fffbe0,#ffd700 45%,#a86b00 55%,#ffe066);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px #ffd700)}
 .slam.sl17{background:linear-gradient(180deg,#ffffff,#9ffff0 40%,#00c4a0 60%,#e9fffb);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #00e0b8)}
-.slam.sl18{color:#fff;text-shadow:-4px 0 #00e5ff,4px 0 #ff2bd6;animation:slam .9s cubic-bezier(.2,1.5,.4,1) forwards,glitcht 1s steps(1) .9s infinite}
+.slam.sl18{color:#fff;text-shadow:-3px 0 #00e5ff,3px 0 #ff2bd6}
 .slam.sl19{background:linear-gradient(90deg,#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #fff8)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -588,11 +588,18 @@ const nap=ms=>skip?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Card reveal: the face-down card's border climbs through the rarity colours, then it flips.
 // The higher the tier, the longer the climb and the bigger the show.
+// Swap the top-tier background with a slow fade out and in, never a hard cut.
+async function setBg(st,k){
+  const bg=st.querySelector('.sbg');
+  if(/ bg1/.test(st.className)){bg.style.opacity=0;await nap(450)}
+  st.classList.remove('bg15','bg16','bg17','bg18','bg19');st.classList.add('bg'+k);
+  bg.style.opacity='';
+}
 async function reveal(tier){
   if(still)return;
   skip=false;
   const st=$('stage'),cap=$('cap'),slam=$('slam'),t=TIERS[tier];
-  st.className='stage';slam.className='slam';slam.textContent='';cap.className='cap';
+  st.className='stage';st.querySelector('.sbg').style.opacity='';slam.className='slam';slam.textContent='';cap.className='cap';
   st.style.setProperty('--c',TIERS[0].c);cap.style.setProperty('--c',TIERS[0].c);
   st.hidden=false;document.body.classList.add('locked');
   await nap(750);
@@ -603,8 +610,9 @@ async function reveal(tier){
     if(k>=8)buzz([k>=16?30:k>=12?20:12]);
     if(k===4)st.classList.add('rays');
     if(k===12)st.classList.add('deep');
-    if(k>=15){st.classList.remove('bg15','bg16','bg17','bg18','bg19');st.classList.add('bg'+k)}
-    await nap(55+320*(k/Math.max(tier,1))**3);
+    if(k>=15)await setBg(st,k);
+    // Fast through the low tiers, then slower and slower: the top five each hold for about a second.
+    await nap(k<8?120:k<12?230:k<15?450:k===tier?700:1000);
   }
   cap.classList.remove('pulse');
   cap.style.setProperty('--r',tier>=12?'.06s':tier>=6?'.09s':'.13s');
