@@ -191,6 +191,51 @@ h2{font-size:24px;margin:28px 0 10px}
 .fx-19 .pt{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px hsl(calc(var(--d)*90deg) 90% 65%);left:50%;top:35%;--pa:orbit;animation-timing-function:linear}
 @keyframes orbit{from{transform:rotate(0) translateX(calc(var(--s)*150px)) rotate(0)}to{transform:rotate(360deg) translateX(calc(var(--s)*150px)) rotate(-360deg)}}
 .fx .quote,.fx .row,.fx .tnum{position:relative;z-index:2}
+/* top-tier reveal backgrounds */
+.sbg{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none;overflow:hidden}
+.sbg::before,.sbg::after{content:"";position:absolute;inset:-20%}
+.stage[class*=" bg1"] .sbg{opacity:1}
+.stage[class*=" bg1"] .srays{opacity:0}
+.stage[class*=" bg1"]:not(.bg19) .stars-bg{opacity:0}
+/* Primordial: lava glow from below, rising embers, heat haze */
+.bg15 .sbg{background:radial-gradient(90% 55% at 50% 110%,#ff5a00,#9c1c00 40%,#2a0600 70%,#0d0302);animation:lavapulse 1.6s ease-in-out infinite alternate}
+@keyframes lavapulse{to{filter:brightness(1.25) saturate(1.2)}}
+.bg15 .sbg::before{background:radial-gradient(3px 3px at 10% 20%,#ffd27a,transparent),radial-gradient(2px 2px at 30% 60%,#ffb000,transparent),radial-gradient(3px 3px at 55% 35%,#ff7a1a,transparent),radial-gradient(2px 2px at 75% 75%,#ffd27a,transparent),radial-gradient(3px 3px at 90% 45%,#ff7a1a,transparent),radial-gradient(2px 2px at 45% 90%,#ffb000,transparent);background-size:220px 260px;animation:rise 3s linear infinite}
+@keyframes rise{to{background-position:30px -520px}}
+.bg15 .sbg::after{background:repeating-linear-gradient(0deg,rgba(255,120,0,.08) 0 3px,transparent 3px 14px);animation:haze 2.5s ease-in-out infinite alternate}
+@keyframes haze{to{transform:translateY(-14px) skewX(2deg)}}
+/* Omnipotent: golden god rays, bright halo, falling gold dust */
+.bg16 .sbg{background:radial-gradient(circle at 50% 45%,#fff3b0 0,#e6a800 18%,#5a3a00 50%,#140c00 80%)}
+.bg16 .sbg::before{background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,240,170,.55) 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(circle at 50% 45%,#000 10%,transparent 60%);mask:radial-gradient(circle at 50% 45%,#000 10%,transparent 60%);animation:spinr 18s linear infinite}
+.bg16 .sbg::after{background:radial-gradient(2px 2px at 15% 10%,#fff6c2,transparent),radial-gradient(1.5px 1.5px at 40% 50%,#ffe066,transparent),radial-gradient(2px 2px at 70% 30%,#fff6c2,transparent),radial-gradient(1.5px 1.5px at 85% 80%,#ffe066,transparent),radial-gradient(2px 2px at 25% 85%,#fff6c2,transparent);background-size:180px 200px;animation:fall 6s linear infinite}
+@keyframes fall{to{background-position:-20px 400px}}
+/* Unobtainium: crystal cave facets with light sweeps */
+.bg17 .sbg{background:linear-gradient(160deg,#04201f,#0b4d45 45%,#021312)}
+.bg17 .sbg::before{background:
+ linear-gradient(60deg,transparent 48%,rgba(159,255,240,.18) 50%,transparent 52%),
+ linear-gradient(-60deg,transparent 48%,rgba(159,255,240,.14) 50%,transparent 52%),
+ linear-gradient(0deg,transparent 48%,rgba(0,196,160,.12) 50%,transparent 52%);background-size:120px 208px;animation:facet 10s linear infinite}
+@keyframes facet{to{background-position:120px 208px}}
+.bg17 .sbg::after{background:linear-gradient(105deg,transparent 40%,rgba(233,255,251,.35) 50%,transparent 60%);background-size:250% 100%;animation:sweep 2.2s ease-in-out infinite}
+@keyframes sweep{from{background-position:120% 0}to{background-position:-120% 0}}
+/* Impossible: broken signal, scanlines and glitch bars */
+.bg18 .sbg{background:#07000a;animation:jit 1.8s steps(1) infinite}
+@keyframes jit{0%,100%{transform:none}91%{transform:translate(6px,-3px);filter:hue-rotate(80deg)}94%{transform:translate(-8px,2px)}97%{transform:none;filter:invert(.1)}}
+.bg18 .sbg::before{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px)}
+.bg18 .sbg::after{background:linear-gradient(transparent 12%,rgba(255,43,214,.5) 12% 14%,transparent 14% 37%,rgba(0,229,255,.45) 37% 38%,transparent 38% 61%,rgba(255,43,214,.35) 61% 65%,transparent 65% 82%,rgba(0,229,255,.5) 82% 83%,transparent 83%);background-size:100% 300%;animation:bars .9s steps(6) infinite}
+@keyframes bars{to{background-position:0 300%}}
+/* Beyond Comprehension: drifting nebula and warping stars */
+.bg19 .sbg{background:radial-gradient(45% 35% at 25% 30%,rgba(166,77,255,.55),transparent),radial-gradient(50% 40% at 75% 65%,rgba(47,180,240,.45),transparent),radial-gradient(40% 30% at 55% 15%,rgba(255,43,94,.4),transparent),radial-gradient(35% 30% at 30% 85%,rgba(255,176,0,.35),transparent),#05040c;background-size:180% 180%;animation:nebula 8s ease-in-out infinite alternate}
+.bg19 .sbg::before{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(2px 2px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 85% 65%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 70%,#fff,transparent),radial-gradient(1px 1px at 55% 50%,#fff,transparent);background-size:160px 160px;animation:warp 2.4s ease-in infinite}
+@keyframes warp{from{transform:scale(.6);opacity:0}30%{opacity:1}to{transform:scale(2.2);opacity:0}}
+.bg19 .sbg::after{inset:auto;left:50%;top:50%;width:120vmin;height:120vmin;margin:-60vmin 0 0 -60vmin;border-radius:50%;background:conic-gradient(from var(--a),#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff,#ff2b5e);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 62%,transparent 64%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 62%,transparent 64%);animation:hue 3s linear infinite;opacity:.8}
+.stage[class*=" bg1"] .cap,.stage[class*=" bg1"] .slam{z-index:1}
+/* per-tier title slams */
+.slam.sl15{background:linear-gradient(180deg,#ffe08a,#ff7a1a 55%,#b31d00);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #ff3d00)}
+.slam.sl16{background:linear-gradient(180deg,#fffbe0,#ffd700 45%,#a86b00 55%,#ffe066);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px #ffd700)}
+.slam.sl17{background:linear-gradient(180deg,#ffffff,#9ffff0 40%,#00c4a0 60%,#e9fffb);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #00e0b8)}
+.slam.sl18{color:#fff;text-shadow:-4px 0 #00e5ff,4px 0 #ff2bd6;animation:slam .9s cubic-bezier(.2,1.5,.4,1) forwards,glitcht 1s steps(1) .9s infinite}
+.slam.sl19{background:linear-gradient(90deg,#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px #fff8)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -246,7 +291,7 @@ h2{font-size:24px;margin:28px 0 10px}
   <div class="mbox"><button class="mclose" id="mclose" aria-label="Close">×</button><div id="mcard"></div></div>
 </div>
 <div class="stage" id="stage" hidden>
-  <div class="stars-bg"></div><div class="srays"></div>
+  <div class="stars-bg"></div><div class="srays"></div><div class="sbg"></div>
   <div class="flipbox"><div class="cap" id="cap"><svg viewBox="-10 -20 70 90" width="64" height="82" aria-hidden="true"><use href="#emb" color="currentColor"/></svg></div></div>
   <p class="slam" id="slam"></p><p class="skip">Tap to skip</p>
   <div class="flash" id="flash"></div>
@@ -558,7 +603,7 @@ async function reveal(tier){
     if(k>=8)buzz([k>=16?30:k>=12?20:12]);
     if(k===4)st.classList.add('rays');
     if(k===12)st.classList.add('deep');
-    if(k===16)st.classList.add('rainbowrays');
+    if(k>=15){st.classList.remove('bg15','bg16','bg17','bg18','bg19');st.classList.add('bg'+k)}
     await nap(55+320*(k/Math.max(tier,1))**3);
   }
   cap.classList.remove('pulse');
@@ -566,9 +611,9 @@ async function reveal(tier){
   cap.classList.add('rattle');
   await nap(450+tier*25);
   cap.classList.remove('rattle');
-  if(tier>=16){
+  if(tier>=15){
     cap.style.opacity=0;
-    slam.textContent=t.n;slam.style.setProperty('--c',t.c);slam.classList.add('go','rb');
+    slam.textContent=t.n;slam.style.setProperty('--c',t.c);slam.classList.add('go','sl'+tier);
     st.classList.remove('quake');void st.offsetWidth;st.classList.add('quake');
     buzz([120,60,120,60,300]);
     await nap(1300);
