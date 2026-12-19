@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tumbler gacha</title>
-<meta name="claude:search" content="A playful phone camera game: snap a photo of anything and the app judges how close it is to a big insulated tumbler with a handle and straw. The closer the match, the better your odds on a gacha-style card pull from Common through Legendary up to Beyond Comprehension, 20 tiers. Dark-mode trading card theme; each pull deals a face-down card whose glowing border climbs through rarity colours before it flips over, with bigger effects for rarer tiers, rarity cards and a Collection tab sorted by rarity where tapping a card opens it full size, like a gacha pull or loot box opener.">
+<meta name="claude:search" content="A playful phone camera game: snap a photo of anything and the app judges how close it is to a big insulated tumbler with a handle and straw. The closer the match, the better your odds on a gacha-style card pull from Common through Legendary up to Beyond Comprehension, 20 tiers. Dark-mode trading card theme; each pull deals a face-down card whose glowing border climbs through rarity colours before it flips over, with bigger effects for rarer tiers and holographic tilting foil cards with unique animated frames for the top five, rarity cards and a Collection tab sorted by rarity where tapping a card opens it full size, like a gacha pull or loot box opener.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111318">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -146,6 +146,46 @@ h2{font-size:24px;margin:28px 0 10px}
 .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px var(--c);pointer-events:none;animation:twinkle var(--d,2s) ease-in-out infinite;z-index:2}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) translateY(0)}50%{opacity:1;transform:scale(1.2) translateY(-14px)}}
 .tier.slamin{animation:slam .8s cubic-bezier(.2,1.5,.4,1)}
+/* top-tier holo cards */
+.cw.tilt{transform:rotateY(calc(var(--tx,0)*9deg)) rotateX(calc(var(--ty,0)*-9deg));transform-style:preserve-3d}
+.ph{position:relative;border-radius:14px;overflow:hidden}
+.foil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;
+ background:repeating-linear-gradient(115deg,#ff2b5e 0%,#ffb000 7%,#2fbf71 14%,#2fb4f0 21%,#a64dff 28%,#ff2b5e 35%);
+ background-size:300% 300%;background-position:calc(50% + var(--tx,0)*40%) calc(50% + var(--ty,0)*40%)}
+.foil::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at calc(50% + var(--tx,0)*45%) calc(50% + var(--ty,0)*45%),rgba(255,255,255,.55),transparent 45%);mix-blend-mode:overlay}
+.fx{border-width:0;padding:20px}
+.fx::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:6px;pointer-events:none;z-index:3;background:var(--frame);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:hue var(--fs,4s) linear infinite}
+.rainbow.fx{border-image:none;border-radius:24px}
+.pt{position:absolute;left:var(--x);top:var(--y);pointer-events:none;z-index:2;animation:var(--pa) var(--d) ease-in-out var(--dl) infinite}
+/* Primordial: molten frame, rising embers */
+.fx-15{--frame:conic-gradient(from var(--a),#ff3d00,#ffb000,#7a1200,#ff3d00,#ffd27a,#7a1200,#ff3d00);--fs:3s;background:radial-gradient(120% 60% at 50% 110%,#4a1405,#1b1e25 60%)}
+.fx-15 .pt{width:6px;height:6px;border-radius:50%;background:#ffb000;box-shadow:0 0 10px 3px #ff3d00;--pa:ember;top:auto;bottom:0}
+@keyframes ember{0%{transform:translateY(0) scale(var(--s));opacity:0}15%{opacity:1}100%{transform:translateY(-420px) translateX(20px) scale(.2);opacity:0}}
+/* Omnipotent: gold frame, halo, star glints */
+.fx-16{--frame:conic-gradient(from var(--a),#fff4b0,#e6a800,#8a5a00,#ffe066,#e6a800,#fff4b0);--fs:5s;background:radial-gradient(70% 45% at 50% 0%,rgba(255,215,0,.22),#1b1e25 70%)}
+.fx-16 .pt{width:14px;height:14px;background:#fff6c2;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 6px #ffd700);--pa:glint}
+@keyframes glint{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(var(--s)) rotate(90deg);opacity:1}}
+/* Unobtainium: chrome-teal frame, drifting crystal shards */
+.fx-17{--frame:conic-gradient(from var(--a),#e9fffb,#00c4a0,#0b4d45,#9ffff0,#00c4a0,#e9fffb);--fs:3.5s;background:linear-gradient(160deg,#0e2a2a,#1b1e25 55%)}
+.fx-17 .pt{width:10px;height:16px;background:linear-gradient(135deg,#e9fffb,#00c4a0);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);opacity:.85;--pa:shard}
+@keyframes shard{0%,100%{transform:translate(0,0) rotate(0) scale(var(--s));opacity:.2}50%{transform:translate(12px,-22px) rotate(180deg) scale(var(--s));opacity:1}}
+/* Impossible: glitching magenta/cyan frame and title */
+.fx-18{--frame:linear-gradient(90deg,#ff2bd6,#00e5ff,#ff2bd6);--fs:1.2s;background:repeating-linear-gradient(0deg,rgba(255,43,214,.05) 0 2px,transparent 2px 5px),#1b1e25}
+.fx-18::before{animation:glitchf 2.6s steps(1) infinite}
+@keyframes glitchf{0%,100%{transform:none;filter:none}92%{transform:translate(3px,-2px);filter:hue-rotate(90deg)}94%{transform:translate(-4px,2px)}96%{transform:none;filter:hue-rotate(-60deg)}}
+.fx-18 .tier{animation:glitcht 2.2s steps(1) infinite}
+@keyframes glitcht{0%,100%{text-shadow:none;transform:none}90%{text-shadow:-3px 0 #00e5ff,3px 0 #ff2bd6;transform:translateX(2px)}93%{text-shadow:3px 0 #00e5ff,-3px 0 #ff2bd6;transform:translateX(-3px) skewX(-8deg)}96%{text-shadow:-2px 0 #00e5ff,2px 0 #ff2bd6;transform:none}}
+.fx-18 .pt{width:8px;height:8px;background:var(--pc,#00e5ff);--pa:blink}
+.fx-18 .pt:nth-child(odd){--pc:#ff2bd6}
+@keyframes blink{0%,100%{opacity:0}45%,55%{opacity:.9}50%{transform:translateX(6px)}}
+/* Beyond Comprehension: rainbow frame, living nebula, orbiting lights */
+.card.glow.fx-19{--frame:conic-gradient(from var(--a),#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff,#ff2b5e);--fs:2.5s;
+ background:radial-gradient(40% 30% at 20% 30%,rgba(166,77,255,.35),transparent),radial-gradient(45% 35% at 80% 60%,rgba(47,180,240,.3),transparent),radial-gradient(35% 25% at 50% 90%,rgba(255,43,94,.3),transparent),#0c0d18;background-size:200% 200%;animation:pop .5s cubic-bezier(.2,1.6,.4,1),glow 1.6s ease-in-out infinite alternate,nebula 12s ease-in-out infinite alternate}
+@keyframes nebula{to{background-position:100% 100%}}
+.fx-19 .pt{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px hsl(calc(var(--d)*90deg) 90% 65%);left:50%;top:35%;--pa:orbit;animation-timing-function:linear}
+@keyframes orbit{from{transform:rotate(0) translateX(calc(var(--s)*150px)) rotate(0)}to{transform:rotate(360deg) translateX(calc(var(--s)*150px)) rotate(-360deg)}}
+.fx .quote,.fx .row,.fx .tnum{position:relative;z-index:2}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -325,8 +365,8 @@ function confetti(color,n){
 // One card's markup, shared by the fresh pull and the collection pop-up.
 function cardHTML(x,extra){
   const tier=x.t,t=TIERS[tier];
-  return `<div class="cw" style="--c:${t.c}">${tier>=4?'<div class="crays"></div>':''}<div class="card ${tier>=7?'glow':''} ${tier>=8?'shine':''} ${tier>=16?'rainbow':''}" style="--c:${t.c}">
-    <img src="${x.img}" alt="Photo on the card">
+  return `<div class="cw ${tier>=15?'tilt':''}" style="--c:${t.c}">${tier>=4?'<div class="crays"></div>':''}<div class="card ${tier>=7?'glow':''} ${tier>=8?'shine':''} ${tier>=19?'rainbow':''} ${tier>=15?'fx fx-'+tier:''}" style="--c:${t.c}">
+    <div class="ph"><img src="${x.img}" alt="Photo on the card">${tier>=15?'<i class="foil"></i>':''}</div>
     <p class="tier ${tier>=8?'slamin':''}">${t.n}</p><p class="tnum">Tier ${tier+1} of ${TIERS.length}</p><div class="pips" aria-hidden="true">${TIERS.map((y,i)=>`<i style="${i<=tier?'background:'+y.c:''}"></i>`).join('')}</div>
     ${x.c?`<p class="quote">${esc(x.c)}</p>`:''}
     <div class="meter"><i class="bar"></i></div>
@@ -335,10 +375,31 @@ function cardHTML(x,extra){
   </div></div>`;
 }
 function liven(root,x){
-  const card=root.querySelector('.card');
+  const card=root.querySelector('.card');tiltOn();
   requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelector('.bar').style.width=x.s+'%'));
-  if(x.t>=12)card.insertAdjacentHTML('beforeend',Array.from({length:x.t>=16?18:10},()=>`<i class="spark" style="left:${5+Math.random()*90}%;top:${5+Math.random()*85}%;--d:${1.4+Math.random()*1.8}s;animation-delay:${-Math.random()*3}s"></i>`).join(''));
+  if(x.t>=15)card.insertAdjacentHTML('beforeend',Array.from({length:16},(_,i)=>`<i class="pt" style="--x:${(i*37+11)%96+2}%;--y:${(i*53+7)%90+4}%;--d:${2+((i*7)%10)/4}s;--dl:${-((i*13)%30)/10}s;--s:${.6+((i*11)%10)/12}"></i>`).join(''));
+  else if(x.t>=12)card.insertAdjacentHTML('beforeend',Array.from({length:10},()=>`<i class="spark" style="left:${5+Math.random()*90}%;top:${5+Math.random()*85}%;--d:${1.4+Math.random()*1.8}s;animation-delay:${-Math.random()*3}s"></i>`).join(''));
 }
+
+// Holographic tilt for the top tiers: follows the phone's tilt where the browser
+// allows it, the mouse or finger over the card, and otherwise sways gently by itself.
+let tilt={x:0,y:0},tgt={x:0,y:0},lastIn=0,tiltRun=false;
+function tiltOn(){if(still||tiltRun)return;tiltRun=true;requestAnimationFrame(tiltLoop)}
+function tiltLoop(t){
+  const cards=[...document.querySelectorAll('.cw.tilt')].filter(c=>c.offsetParent);
+  if(!cards.length){tiltRun=false;return}
+  if(t-lastIn>1500){tgt.x=Math.sin(t/1400)*.6;tgt.y=Math.cos(t/1900)*.5}
+  tilt.x+=(tgt.x-tilt.x)*.08;tilt.y+=(tgt.y-tilt.y)*.08;
+  for(const c of cards){c.style.setProperty('--tx',tilt.x.toFixed(3));c.style.setProperty('--ty',tilt.y.toFixed(3))}
+  requestAnimationFrame(tiltLoop);
+}
+addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.cw.tilt');if(!c)return;
+  const r=c.getBoundingClientRect();tgt.x=((e.clientX-r.left)/r.width-.5)*2;tgt.y=((e.clientY-r.top)/r.height-.5)*2;lastIn=performance.now()},{passive:true});
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;
+  tgt.x=Math.max(-1,Math.min(1,e.gamma/25));tgt.y=Math.max(-1,Math.min(1,(e.beta-45)/25));lastIn=performance.now()},{passive:true});
+// iPhones only share tilt after asking; ask once, on the first tap of the camera button.
+$('snapLbl').addEventListener('click',()=>{const D=window.DeviceOrientationEvent;
+  if(D&&typeof D.requestPermission==='function'&&!window.__askedTilt){window.__askedTilt=1;D.requestPermission().catch(()=>{})}});
 
 function render(res,tier,img){
   const t=TIERS[tier],p=odds(res.score),x={t:tier,s:res.score,img,c:res.comment,o:res.object};
