@@ -69,6 +69,11 @@ label.busy,label.wait{opacity:.5;pointer-events:none}
 h2{font-size:24px;margin:28px 0 10px}
 .tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);max-width:560px;margin:0 auto}
 .tabs button{min-height:44px;background:var(--panel);color:var(--soft);border:2px solid var(--line)}
+.tabs:has(#tab-admin:not([hidden])){grid-template-columns:1fr 1fr 1fr}
+#aresult{scroll-margin-top:70px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 18px}
+.tgrid button{min-height:44px;padding:0 10px;font-size:15px;background:var(--panel);color:var(--c);border:2px solid var(--c)}
+#aplay{width:20px;height:20px;accent-color:var(--teal)}
 .tabs button[aria-selected=true]{background:var(--teal);color:#0c1f1c;border-color:var(--teal)}
 .tabs span{opacity:.8;font-weight:400}
 .thead{display:flex;align-items:baseline;gap:8px;margin:22px 0 8px;color:var(--c);font-weight:700;font-size:20px}
@@ -193,6 +198,7 @@ h2{font-size:24px;margin:28px 0 10px}
 <nav class="tabs" role="tablist">
   <button role="tab" id="tab-draw" aria-selected="true">Draw</button>
   <button role="tab" id="tab-coll" aria-selected="false">Collection <span id="ccount"></span></button>
+  <button role="tab" id="tab-admin" aria-selected="false" hidden>Admin</button>
 </nav>
 <main>
 <section id="view-draw">
@@ -213,6 +219,14 @@ h2{font-size:24px;margin:28px 0 10px}
 <p class="status" id="status" aria-live="polite"></p>
 
 <div id="result"></div>
+</section>
+
+<section id="view-admin" hidden>
+<h1>Admin</h1>
+<p class="sub">Preview any rarity. Test pulls are never added to the collection.</p>
+<div class="acts"><label class="ghost btn"><input type="checkbox" id="aplay" checked> Play the reveal</label><button class="ghost" id="aphoto">Use sample photo</button></div>
+<div class="tgrid" id="atiers"></div>
+<div id="aresult"></div>
 </section>
 
 <section id="view-coll" hidden>
@@ -460,16 +474,58 @@ function save(){
 function dropOne(){let k=-1;coll.forEach((x,i)=>{if(k<0||x.t<coll[k].t||(x.t===coll[k].t&&i>k))k=i});coll.splice(k,1)}
 
 // Tabs, with #collection in the address for the collection view.
+const VIEWS={draw:'view-draw',collection:'view-coll',admin:'view-admin'},TABS={draw:'tab-draw',collection:'tab-coll',admin:'tab-admin'};
 function show(v){
-  const c=v==='collection';
-  $('view-draw').hidden=c;$('view-coll').hidden=!c;
-  $('tab-draw').setAttribute('aria-selected',!c);$('tab-coll').setAttribute('aria-selected',c);
-  if((location.hash==='#collection')!==c){try{history.replaceState(null,'',c?'#collection':location.pathname+location.search)}catch(e){}}
+  if(!VIEWS[v])v='draw';
+  if(v==='admin')unlockAdmin();
+  for(const k in VIEWS){$(VIEWS[k]).hidden=k!==v;$(TABS[k]).setAttribute('aria-selected',k===v)}
+  const h=v==='draw'?'':'#'+v;
+  if(location.hash!==h){try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}}
   scrollTo({top:0,behavior:'instant'});
 }
 $('tab-draw').onclick=()=>show('draw');
 $('tab-coll').onclick=()=>show('collection');
-addEventListener('hashchange',()=>show(location.hash==='#collection'?'collection':'draw'));
+$('tab-admin').onclick=()=>show('admin');
+
+// Hidden admin page: open the link with #admin at the end, or tap the
+// "Tumbler gacha" title five times quickly. Test pulls are never saved.
+let taps=[];
+document.querySelector('#view-draw h1').addEventListener('click',()=>{
+  const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);
+  if(taps.length>=5){taps=[];show('admin')}
+});
+function unlockAdmin(){
+  if(!$('tab-admin').hidden)return;
+  $('tab-admin').hidden=false;
+  $('atiers').innerHTML=TIERS.map((t,i)=>`<button data-t="${i}" style="--c:${t.c}">${i+1}. ${t.n}</button>`).join('');
+}
+let samplePhoto=null;
+function sampleImg(){
+  if(samplePhoto)return samplePhoto;
+  const c=document.createElement('canvas');c.width=c.height=360;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,360,360);g.addColorStop(0,'#2a3140');g.addColorStop(1,'#141821');x.fillStyle=g;x.fillRect(0,0,360,360);
+  x.fillStyle='#7fd8c8';x.beginPath();x.moveTo(125,110);x.lineTo(235,110);x.lineTo(220,300);x.lineTo(140,300);x.closePath();x.fill();
+  x.fillStyle='#a8eadf';x.fillRect(115,92,130,26);x.strokeStyle='#a8eadf';x.lineWidth=10;x.beginPath();x.moveTo(200,95);x.lineTo(215,40);x.stroke();
+  x.lineWidth=14;x.strokeStyle='#7fd8c8';x.beginPath();x.arc(238,175,38,-Math.PI/2,Math.PI/2);x.stroke();
+  return samplePhoto=c.toDataURL('image/jpeg',.85);
+}
+let useSample=false;
+$('aphoto').onclick=()=>{useSample=!useSample;$('aphoto').textContent=useSample?'Use latest photo':'Use sample photo'};
+let aBusy=false;
+$('atiers').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-t]');if(!b||aBusy)return;aBusy=true;
+  const tier=+b.dataset.t,score=Math.min(100,tier*5+3);
+  const img=(!useSample&&coll[0]&&coll[0].img)||sampleImg();
+  $('aresult').innerHTML='';
+  if($('aplay').checked)await reveal(tier);
+  const x={t:tier,s:score,img,c:pickLine(score),o:'test pull'};
+  $('aresult').innerHTML=cardHTML(x);liven($('aresult'),x);
+  confetti(TIERS[tier].c,Math.round(14+tier*tier*0.45));
+  if(tier>=12&&!still)$('aresult').querySelector('.cw').classList.add('quake');
+  $('aresult').scrollIntoView({block:'start',behavior:'instant'});
+  aBusy=false;
+});
+addEventListener('hashchange',()=>show(location.hash.slice(1)||'draw'));
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // Buzz: real vibration where the browser allows it (Android), and the iOS 18+
@@ -556,7 +612,7 @@ $('file').addEventListener('change',async e=>{
 {let changed=false;coll.forEach((x,i)=>{if(!x.c){const pool=LINES.find(([min])=>x.s>=min)[1];x.c=pool[i%pool.length];changed=true}});if(changed)save()}
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 drawColl();
-if(location.hash==='#collection')show('collection');
+if(location.hash==='#collection'||location.hash==='#admin')show(location.hash.slice(1));
 }
 </script>
 </body>
