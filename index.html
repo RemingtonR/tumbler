@@ -83,6 +83,11 @@ h2{font-size:24px;margin:28px 0 10px}
 .modal .crays{display:none}
 .mbox{position:relative;width:100%;max-width:420px;margin:auto}
 .mclose{position:absolute;top:-8px;right:-8px;z-index:3;width:44px;min-height:44px;padding:0;font-size:28px;line-height:1;background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+.danger{color:#ff6b81;border-color:#4a2530}
+.ask{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:20px;max-width:360px}
+.cq{font-size:20px;font-weight:600;margin:0;text-align:center}
+.dangerbig{background:#e5484d;color:#fff;box-shadow:0 6px 0 #a3262b;font-size:17px}
+.dangerbig:active{box-shadow:0 2px 0 #a3262b}
 .mdate{text-align:center;color:var(--soft);font-size:14px;margin:6px 0 0}
 .grid figure{margin:0;border:4px solid var(--c);border-radius:14px;overflow:hidden;background:var(--panel)}
 .grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
@@ -175,9 +180,14 @@ h2{font-size:24px;margin:28px 0 10px}
 <p class="sub" id="csum"></p>
 <div id="coll"></div>
 <p class="note" id="empty">Nothing yet. Go find a tumbler!</p>
+<div class="acts"><button class="ghost danger" id="delall">Delete collection</button></div>
 </section>
 </main>
 
+<div class="modal" id="confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="cq">
+  <div class="mbox ask"><p id="cq" class="cq"></p><p class="note">This can't be undone.</p>
+  <div class="acts"><button class="ghost" id="cno">Cancel</button><button class="big dangerbig" id="cyes">Delete all</button></div></div>
+</div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Card">
   <div class="mbox"><button class="mclose" id="mclose" aria-label="Close">×</button><div id="mcard"></div></div>
 </div>
@@ -234,15 +244,25 @@ const ready=(async()=>{
   ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
   ort.env.wasm.wasmPaths={wasm:new URL('ort/ort-wasm-simd-threaded.wasm',location.href).href};
   const tj=fetch('model/text.json').then(r=>r.json());
-  // GitHub Pages serves the raw model; the claude.ai copy stores it as base64 text
-  // (that host only serves certain file types). Try raw first.
-  let res=await fetch('model/vision.onnx').catch(()=>null),b64=false;
-  if(!res||!res.ok){res=await fetch('model/vision.onnx.b64.txt');b64=true}
+  const buf=await loadModel();
+  session=await ort.InferenceSession.create(buf,{executionProviders:['wasm']});
+  TXT=await tj;setLoad(100);
+})();
+// The model (about 23 MB) is kept in the browser's Cache Storage after the first
+// download, so later visits skip the download. GitHub Pages serves the raw file;
+// the claude.ai copy stores it as base64 text (that host only serves certain types).
+const MODEL_KEY=new URL('model/vision.onnx?v=1',location.href).href;
+async function loadModel(){
+  let cache=null;
+  try{cache=await caches.open('tumbler-model');const hit=await cache.match(MODEL_KEY);
+    if(hit){setLoad(90);return new Uint8Array(await hit.arrayBuffer())}}catch(e){cache=null}
+  const b64=!location.hostname.endsWith('github.io');
+  const res=await fetch(b64?'model/vision.onnx.b64.txt':'model/vision.onnx');
   if(!res.ok)throw new Error('model '+res.status);
   const total=+res.headers.get('content-length')||(b64?30501972:22876479);
   const rd=res.body.getReader(),parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
-    setLoad(Math.min(99,Math.round(got/total*100)))}
+    setLoad(Math.min(95,Math.round(got/total*95)))}
   const raw=new Uint8Array(got);let o=0;for(const p of parts){raw.set(p,o);o+=p.length}
   let buf=raw;
   if(b64){
@@ -251,13 +271,18 @@ const ready=(async()=>{
       for(let j=0;j<b.length;j++)u[j]=b.charCodeAt(j);chunks.push(u);len+=u.length}
     buf=new Uint8Array(len);o=0;for(const u of chunks){buf.set(u,o);o+=u.length}
   }
-  session=await ort.InferenceSession.create(buf,{executionProviders:['wasm']});
-  TXT=await tj;setLoad(100);
-})();
-function setLoad(p){
-  const lbl=$('snapLbl');
-  if(p<100){lbl.classList.add('wait');$('status').textContent=`Warming up the tumbler detector... ${p}%`}
-  else{lbl.classList.remove('wait');if($('status').textContent.startsWith('Warming'))$('status').textContent=''}
+  if(cache)cache.put(MODEL_KEY,new Response(buf,{headers:{'content-type':'application/octet-stream'}})).catch(()=>{});
+  return buf;
+}
+// Loading runs in the background; the camera button works straight away and the
+// photo is judged as soon as the detector is ready.
+let loadPct=0,busy=false;
+function setLoad(p){loadPct=p;showStatus()}
+function showStatus(){
+  const st=$('status');
+  if(loadPct<100)st.textContent=busy?`Getting the tumbler detector ready... ${loadPct}%`:`Loading the tumbler detector... ${loadPct}% (you can take a photo now)`;
+  else if(busy)st.textContent='Checking how tumbler-y that is...';
+  else if(/detector/.test(st.textContent)&&!/could not/.test(st.textContent))st.textContent='';
 }
 ready.catch(()=>{$('status').textContent='The tumbler detector could not load. Check the connection and reload the page.'});
 
@@ -330,7 +355,7 @@ function render(res,tier,img){
 // Collection: grouped by tier, rarest first; newest first inside a tier.
 function drawColl(){
   $('ccount').textContent=coll.length?`(${coll.length})`:'';
-  $('empty').hidden=coll.length>0;
+  $('empty').hidden=coll.length>0;$('delall').hidden=!coll.length;
   const best=coll.reduce((m,x)=>Math.max(m,x.t),-1);
   $('csum').textContent=coll.length?`${coll.length} card${coll.length>1?'s':''} · ${new Set(coll.map(x=>x.t)).size} of ${TIERS.length} tiers found · rarest: ${TIERS[best].n}`:'';
   let h='';
@@ -355,6 +380,17 @@ function closeCard(){$('modal').hidden=true;$('mcard').innerHTML='';document.bod
 $('mclose').onclick=closeCard;
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeCard()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeCard()});
+
+// Delete the whole collection, behind an in-page confirmation.
+$('delall').onclick=()=>{
+  $('cq').textContent=coll.length===1?'Delete your only card?':`Delete all ${coll.length} cards?`;
+  $('confirm').hidden=false;document.body.classList.add('locked');$('cno').focus({preventScroll:true});
+};
+function closeConfirm(){$('confirm').hidden=true;document.body.classList.remove('locked');$('delall').focus({preventScroll:true})}
+$('cno').onclick=closeConfirm;
+$('confirm').addEventListener('click',e=>{if(e.target===$('confirm'))closeConfirm()});
+$('cyes').onclick=()=>{coll=[];save();drawColl();closeConfirm()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirm').hidden)closeConfirm()});
 
 function save(){
   for(;;){try{localStorage.setItem('tg-coll2',JSON.stringify(coll));return}catch(e){if(coll.length<2)return;dropOne()}}
@@ -443,16 +479,16 @@ async function pull(res,img,reroll){
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   $('result').innerHTML='';$('view-draw').classList.remove('has-result');scrollTo({top:0,behavior:'instant'});$('snapLbl').classList.add('busy');
-  $('machine').classList.add('shake');$('status').textContent='Checking how tumbler-y that is...';
+  $('machine').classList.add('shake');busy=true;showStatus();
   try{
     const canvas=await shrink(f,768);
-    const res=await judge(canvas);
+    const res=await judge(canvas);busy=false;
     await pull(res,thumb(canvas));
   }catch(err){
     $('machine').classList.remove('shake','spin');
     $('status').textContent='Something went wrong reading that photo. Try another one.';
   }
-  $('snapLbl').classList.remove('busy');
+  busy=false;$('snapLbl').classList.remove('busy');
 });
 
 // Cards saved before flavour text was stored get one now, picked from their match score.

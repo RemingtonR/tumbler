@@ -1,8 +1,8 @@
-// Offline support: the big model and runtime files are cached after the first visit,
+// Offline support: the runtime files are cached after the first visit,
 // so the app opens fast and works without signal. The page itself is fetched fresh
 // when online, so updates show up straight away.
-const CACHE = 'tumbler-v1';
-const BIG = ['model/vision.onnx', 'model/text.json', 'ort/ort.wasm.bundle.min.mjs', 'ort/ort-wasm-simd-threaded.wasm'];
+const CACHE = 'tumbler-v2';
+const BIG = ['model/text.json', 'ort/ort.wasm.bundle.min.mjs', 'ort/ort-wasm-simd-threaded.wasm'];
 
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
