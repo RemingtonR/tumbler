@@ -1,7 +1,7 @@
 // Offline support: the runtime files are cached after the first visit,
 // so the app opens fast and works without signal. The page itself is fetched fresh
 // when online, so updates show up straight away.
-const CACHE = 'tumbler-v2';
+const CACHE = 'tumbler-v3';
 const BIG = ['model/text.json', 'ort/ort.wasm.bundle.min.mjs', 'ort/ort-wasm-simd-threaded.wasm'];
 
 self.addEventListener('install', e => { self.skipWaiting(); });
@@ -23,8 +23,9 @@ self.addEventListener('fetch', e => {
       return res;
     }));
   } else {
-    // network first, fall back to cache when offline
-    e.respondWith(fetch(req).then(res => {
+    // network first (skipping the browser's HTTP cache so updates show at once),
+    // fall back to cache when offline
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) caches.open(CACHE).then(c => c.put(req, res.clone()));
       return res;
     }).catch(() => caches.match(req)));
