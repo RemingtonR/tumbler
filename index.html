@@ -31,6 +31,11 @@ body.locked{overflow:hidden}
 main{max-width:560px;margin:0 auto;padding:18px 16px 48px}
 h1{font-size:40px;line-height:1.05;margin:6px 0 4px;font-weight:700}
 .sub{color:var(--soft);margin:0 0 16px}
+.center{text-align:center}
+.hint{margin:-8px 0 16px;color:#c9b8ff;font-size:15px;font-style:italic;opacity:.9}
+.wnote{margin:0 auto 16px;max-width:340px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,210,122,.55);transform:rotate(-1.5deg)}
+.wnote small{display:block;color:#ffd27a;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin-bottom:4px}
+.wnote p{margin:0;font-size:18px;font-style:italic;color:#fff}
 button,.btn{font:inherit;font-weight:600;border:0;border-radius:999px;min-height:52px;padding:0 24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button:focus-visible,.btn:focus-within{outline:3px solid var(--teal);outline-offset:3px}
 .big{background:var(--teal);color:#0c1f1c;font-size:20px;width:100%;box-shadow:0 6px 0 #179e8c}
@@ -303,8 +308,9 @@ h2{font-size:24px;margin:28px 0 10px}
 </nav>
 <main>
 <section id="view-draw">
-<h1>Tumbler gacha</h1>
-<p class="sub">Snap a photo. The more it looks like a Stanley tumbler, the better your pull. Point it at one thing, up close.</p>
+<h1 class="center">Tumbler gacha</h1>
+<p class="sub center">Snap a photo. The more it looks like a Stanley tumbler, the better your pull. Point it at one thing, up close.</p>
+<p class="hint center">Rumour has it something special happens once you collect 5 different Beyond Comprehension photos, or 10 Beyond Comprehension cards in all.</p>
 
 <svg class="machine" id="machine" viewBox="0 0 340 300" role="img" aria-label="A fanned deck of face-down cards">
   <defs>
@@ -331,8 +337,8 @@ h2{font-size:24px;margin:28px 0 10px}
 </section>
 
 <section id="view-coll" hidden>
-<h1>Collection</h1>
-<p class="sub" id="csum"></p>
+<h1 class="center">Collection</h1>
+<p class="sub center" id="csum"></p>
 <div class="acts" id="wonrow" hidden><button class="ghost trophy" id="wagain">🏆 See your win screen</button></div>
 <div id="coll"></div>
 <p class="note" id="empty">Nothing yet. Go find a tumbler!</p>
@@ -353,6 +359,7 @@ h2{font-size:24px;margin:28px 0 10px}
     <p class="wkick">Collection goal reached</p>
     <h2 class="wtitle" id="wt">You did it!</h2>
     <p class="wmsg" id="wmsg"></p>
+    <div class="wnote"><small>A note from me</small><p>“Your addiction knows no bounds. Be glad I didn’t do this for mixers.”</p></div>
     <div class="wphotos" id="wphotos"></div>
     <p class="wstats" id="wstats"></p>
     <div class="acts"><button class="big" id="wclose">Keep collecting</button></div>
