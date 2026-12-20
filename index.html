@@ -330,7 +330,7 @@ h2{font-size:24px;margin:28px 0 10px}
 <div class="stage" id="stage" hidden>
   <div class="stars-bg"></div><div class="srays"></div><div class="sbg"></div>
   <div class="flipbox"><div class="cap" id="cap"><svg viewBox="-10 -20 70 90" width="64" height="82" aria-hidden="true"><use href="#emb" color="currentColor"/></svg></div></div>
-  <p class="slam" id="slam"></p><p class="skip">Tap to skip</p>
+  <p class="slam" id="slam"></p><p class="skip">Double-tap to skip</p>
   <div class="flash" id="flash"></div>
 </div>
 <div class="burst" id="burst"></div>
@@ -675,7 +675,9 @@ function buzz(pattern){
   let t=0;pattern.forEach((ms,i)=>{if(i%2===0){const n=Math.max(1,Math.round(ms/60));for(let j=0;j<n;j++)setTimeout(tick,t+j*70)}t+=ms+(i%2===0?Math.max(0,Math.round(ms/60)-1)*70:0)});
 }
 let skip=false;
-$('stage').addEventListener('click',()=>{skip=true});
+// Skipping takes a quick double tap, so one stray tap doesn't skip the reveal.
+let lastTap=0;
+$('stage').addEventListener('click',()=>{const n=performance.now();if(n-lastTap<450){skip=true;lastTap=0}else lastTap=n});
 const nap=ms=>skip?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Card reveal: the face-down card's border climbs through the rarity colours, then it flips.
@@ -689,7 +691,7 @@ async function setBg(st,k){
 }
 async function reveal(tier){
   if(still)return;
-  skip=false;
+  skip=false;lastTap=0;
   const st=$('stage'),cap=$('cap'),slam=$('slam'),t=TIERS[tier];
   st.className='stage';st.querySelector('.sbg').style.opacity='';slam.className='slam';slam.textContent='';cap.className='cap';
   st.style.setProperty('--c',TIERS[0].c);cap.style.setProperty('--c',TIERS[0].c);
