@@ -166,10 +166,10 @@ h2{font-size:24px;margin:28px 0 10px}
 .tier.slamin{animation:slam .8s cubic-bezier(.2,1.5,.4,1)}
 /* top-tier holo cards */
 .cw.tilt{transform:rotateY(calc(var(--tx,0)*var(--ti,9deg))) rotateX(calc(var(--ty,0)*-1*var(--ti,9deg)));transform-style:preserve-3d}
-.banner{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:6px 6px 6px 14px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#14161c),#14161c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
-.cname{font-weight:700;font-size:19px;line-height:1.2}
+.banner{position:relative;z-index:2;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:4px;margin:0 0 10px;padding:8px 6px;min-height:50px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#14161c),#14161c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.cname{grid-column:2;text-align:center;font-weight:800;font-size:21px;line-height:1.15;letter-spacing:.2px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.55),0 0 14px color-mix(in srgb,var(--c) 65%,transparent);text-wrap:balance}
 .abbr{font-family:'Lilita One',Fredoka,system-ui,sans-serif;letter-spacing:1px}
-.ticon{height:46px;margin:-14px -4px -10px 0;overflow:visible;flex:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
+.ticon{grid-column:3;justify-self:end;height:46px;margin:-14px -4px -10px 0;overflow:visible;flex:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
 .ph{position:relative;border-radius:14px;overflow:hidden}
 .foil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;
  background:repeating-linear-gradient(115deg,#ff2b5e 0%,#ffb000 7%,#2fbf71 14%,#2fb4f0 21%,#a64dff 28%,#ff2b5e 35%);
@@ -461,7 +461,7 @@ function cardName(x){
   const obj=(x.o&&x.o!=='test pull')?x.o:'mystery find';
   const opts=DOUBT.find(([m])=>x.s>=m)[1];
   let pre=opts[((x.d||x.s*7919)>>>0)%opts.length];
-  const proper=/^(stanley|food|outdoors|furniture)/i.test(obj);
+  const proper=/^(food|outdoors|furniture)/i.test(obj);
   if(!pre)return titleCase(obj);
   if(pre.endsWith(' a')){pre=pre.slice(0,-2);return pre+' '+(proper?'':/^[aeiou]/i.test(obj)?'an ':'a ')+titleCase(obj)}
   return pre+' '+titleCase(obj);
