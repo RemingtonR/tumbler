@@ -310,7 +310,7 @@ h2{font-size:24px;margin:28px 0 10px}
 <section id="view-draw">
 <h1 class="center">Tumbler gacha</h1>
 <p class="sub center">Snap a photo. The more it looks like a Stanley tumbler, the better your pull. Point it at one thing, up close.</p>
-<p class="hint center">Rumour has it something special happens once you collect 5 different Beyond Comprehension photos, or 10 Beyond Comprehension cards in all.</p>
+<p class="hint center">Rumour has it something special happens if you collect enough Beyond Comprehension cards.</p>
 
 <svg class="machine" id="machine" viewBox="0 0 340 300" role="img" aria-label="A fanned deck of face-down cards">
   <defs>
@@ -643,16 +643,16 @@ function addCard(x){
 }
 function mergeDupes(){const out=[];for(const x of coll){const y=out.find(z=>z.t===x.t&&z.img===x.img);if(y){y.n=cnt(y)+cnt(x);y.l=Math.max(y.l||y.d||0,x.d||0);if(x.s>y.s)y.s=x.s}else out.push(x)}
   const ch=out.length!==coll.length;coll=out;return ch}
-// Win screen: 5 different photos at Beyond Comprehension, or 10 Beyond Comprehension cards in all.
+// Win screen (kept secret from the player): 10 points, where each different Beyond Comprehension
+// photo is worth 2 and each extra copy of one is worth 1.
 const TOP=TIERS.length-1;
-function bcStats(list){const e=list.filter(x=>x.t===TOP);return {u:e.length,n:e.reduce((a,x)=>a+cnt(x),0),imgs:e.map(x=>x.img)}}
-const hasWon=()=>{const b=bcStats(coll);return b.u>=5||b.n>=10};
+function bcStats(list){const e=list.filter(x=>x.t===TOP);const n=e.reduce((a,x)=>a+cnt(x),0);return {u:e.length,n,pts:e.length*2+(n-e.length),imgs:e.map(x=>x.img)}}
+const hasWon=()=>bcStats(coll).pts>=10;
 function showWin(preview){
   const b=bcStats(coll);
   const imgs=b.imgs.length?b.imgs:[sampleImg()];
-  $('wmsg').textContent=preview&&!hasWon()?'This is what shows when the goal is reached: 5 different photos at Beyond Comprehension, or 10 Beyond Comprehension cards in all.'
-    :b.u>=5?(b.u===5?'Five':b.u)+' different photos made it all the way to Beyond Comprehension. That is a proper tumbler collection. Well done.'
-    :(b.n===10?'Ten':b.n)+' Beyond Comprehension cards. That tumbler has more than earned its place on the shelf. Well done.';
+  $('wmsg').textContent=preview&&!hasWon()?`Admin preview. The real one shows at 10 points: 2 per different Beyond Comprehension photo, 1 per extra copy (you have ${bcStats(coll).pts}).`
+    :'All those Beyond Comprehension pulls have paid off. That is a proper tumbler collection. Well done.';
   $('wphotos').innerHTML=imgs.slice(0,10).map((src,i)=>`<img src="${src}" alt="" style="animation-delay:${0.6+i*0.25}s">`).join('');
   const N=total();
   $('wstats').textContent=`${b.n} Beyond Comprehension card${b.n===1?'':'s'} · ${b.u} unique · ${N} card${N===1?'':'s'} in all`;
