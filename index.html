@@ -361,7 +361,7 @@ h2{font-size:24px;margin:28px 0 10px}
     <p class="wmsg" id="wmsg"></p>
     <div class="wnote"><small>A note from me</small><p>“Your addiction knows no bounds. Be glad I didn’t do this for mixers.”</p></div>
     <div class="wphotos" id="wphotos"></div>
-    <p class="wstats" id="wstats"></p>
+    <p class="wstats" id="wstats" hidden></p>
     <div class="acts"><button class="big" id="wclose">Keep collecting</button></div>
   </div>
 </div>
@@ -651,11 +651,10 @@ const hasWon=()=>bcStats(coll).pts>=10;
 function showWin(preview){
   const b=bcStats(coll);
   const imgs=b.imgs.length?b.imgs:[sampleImg()];
-  $('wmsg').textContent=preview&&!hasWon()?`Admin preview. The real one shows at 10 points: 2 per different Beyond Comprehension photo, 1 per extra copy (you have ${bcStats(coll).pts}).`
-    :'All those Beyond Comprehension pulls have paid off. That is a proper tumbler collection. Well done.';
+  $('wmsg').textContent='All those Beyond Comprehension pulls have paid off. That is a proper tumbler collection. Well done.';
   $('wphotos').innerHTML=imgs.slice(0,10).map((src,i)=>`<img src="${src}" alt="" style="animation-delay:${0.6+i*0.25}s">`).join('');
   const N=total();
-  $('wstats').textContent=`${b.n} Beyond Comprehension card${b.n===1?'':'s'} · ${b.u} unique · ${N} card${N===1?'':'s'} in all`;
+  $('wstats').textContent='';
   $('wsparks').innerHTML=Array.from({length:22},(_,i)=>`<i style="--x:${(i*41+7)%100}%;--z:${4+(i*3)%6}px;--h:${(i*67)%360};--d:${7+(i*5)%6}s;--dl:${-((i*17)%70)/10}s;--sx:${((i*29)%60)-30}px"></i>`).join('');
   $('win').hidden=false;document.body.classList.add('locked');$('wclose').focus({preventScroll:true});
   buzz([120,80,120,80,260]);
