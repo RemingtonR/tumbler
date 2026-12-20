@@ -166,6 +166,9 @@ h2{font-size:24px;margin:28px 0 10px}
 .tier.slamin{animation:slam .8s cubic-bezier(.2,1.5,.4,1)}
 /* top-tier holo cards */
 .cw.tilt{transform:rotateY(calc(var(--tx,0)*var(--ti,9deg))) rotateX(calc(var(--ty,0)*-1*var(--ti,9deg)));transform-style:preserve-3d}
+.banner{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:6px 6px 6px 14px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#14161c),#14161c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.cname{font-weight:700;font-size:19px;line-height:1.2}
+.ticon{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
 .ph{position:relative;border-radius:14px;overflow:hidden}
 .foil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;
  background:repeating-linear-gradient(115deg,#ff2b5e 0%,#ffb000 7%,#2fbf71 14%,#2fb4f0 21%,#a64dff 28%,#ff2b5e 35%);
@@ -442,15 +445,34 @@ function confetti(color,n){
 // light prism (Celestial to Eternal), full holo (top five).
 const foilOf=t=>t>=15?'holo':t>=11?'prism':t>=7?'gold':'silver';
 const FOIL_NAME={silver:'silver foil',gold:'gold foil',prism:'prism foil',holo:'holo foil'};
+// Card name: what the detector thinks it is, with more doubt the further it is from a tumbler.
+const DOUBT=[[85,''],[65,'Probably'],[45,'Maybe'],[25,'Possibly'],[10,'Conceivably'],[0,'Allegedly']];
+const small=new Set(['a','an','of','with','on','the']);
+const titleCase=t=>t.split(' ').map((w,i)=>i&&small.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+function cardName(x){
+  const obj=(x.o&&x.o!=='test pull')?x.o:'mystery find';
+  const pre=DOUBT.find(([m])=>x.s>=m)[1];
+  if(!pre)return titleCase(obj);
+  const art=/^(stanley|food|outdoors|furniture)/i.test(obj)?'':/^[aeiou]/i.test(obj)?'an ':'a ';
+  return pre+' '+art+titleCase(obj);
+}
+// Tier icon: the shape grows with rarity (circle, diamond, shield, star, crown), number inside.
+const ICON=['<circle cx="20" cy="20" r="16"/>','<path d="M20 3 37 20 20 37 3 20z"/>','<path d="M20 3 35 9v11c0 9-6.5 15-15 17C11.5 35 5 29 5 20V9z"/>',
+ '<path d="M20 2l4.5 9.2 10.1-1.5-5.6 8.3 5.6 8.3-10.1-1.5L20 34l-4.5-9.2-10.1 1.5 5.6-8.3-5.6-8.3 10.1 1.5z"/>','<path d="M4 13l8 6 8-12 8 12 8-6-3 21H7z"/>'];
+function iconSVG(tier){
+  const g=Math.min(4,Math.floor(tier/4)),fill=tier===19?'url(#rbw)':TIERS[tier].c;
+  return `<svg class="ticon" viewBox="0 0 40 40" aria-label="Tier ${tier+1}">${tier===19?'<defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2b5e"/><stop offset=".3" stop-color="#ffb000"/><stop offset=".55" stop-color="#2fbf71"/><stop offset=".8" stop-color="#2fb4f0"/><stop offset="1" stop-color="#a64dff"/></linearGradient></defs>':''}<g fill="${fill}" stroke="rgba(255,255,255,.85)" stroke-width="1.5">${ICON[g]}</g><text x="20" y="${g===4?29:g===2?23:24}" text-anchor="middle" font-size="${tier>=9?13:14}" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width=".6" paint-order="stroke">${tier+1}</text></svg>`;
+}
 // One card's markup, shared by the fresh pull and the collection pop-up.
 function cardHTML(x,extra){
   const tier=x.t,t=TIERS[tier];
   return `<div class="cw ${tier>=5?'tilt':''}" style="--c:${t.c};--ti:${tier>=15?9:tier>=11?7:5}deg">${tier>=4?'<div class="crays"></div>':''}<div class="card ${tier>=7?'glow':''} ${tier>=8?'shine':''} ${tier>=19?'rainbow':''} ${tier>=15?'fx fx-'+tier:''}" style="--c:${t.c}">
+    <div class="banner"><span class="cname">${esc(cardName(x))}</span>${iconSVG(tier)}</div>
     <div class="ph"><img src="${x.img}" alt="Photo on the card">${tier>=5?`<i class="foil ${foilOf(tier)}"></i>`:''}</div>
     <p class="tier ${tier>=8?'slamin':''}">${t.n}</p><p class="tnum">Tier ${tier+1} of ${TIERS.length}${tier>=5?' · '+FOIL_NAME[foilOf(tier)]:''}</p><div class="pips" aria-hidden="true">${TIERS.map((y,i)=>`<i style="${i<=tier?'background:'+y.c:''}"></i>`).join('')}</div>
     ${x.c?`<p class="quote">${esc(x.c)}</p>`:''}
     <div class="meter"><i class="bar"></i></div>
-    <div class="row"><span>Tumbler match: <b>${x.s}%</b></span><span>${esc(x.o||'')}</span></div>
+    <div class="row"><span>Tumbler match: <b>${x.s}%</b></span></div>
     ${extra||''}
   </div></div>`;
 }
@@ -584,7 +606,7 @@ $('atiers').addEventListener('click',async e=>{
   const img=(!useSample&&coll[0]&&coll[0].img)||sampleImg();
   $('aresult').innerHTML='';
   if($('aplay').checked)await reveal(tier);
-  const x={t:tier,s:score,img,c:pickLine(score),o:'test pull'};
+  const x={t:tier,s:score,img,c:pickLine(score),o:score>=85?'Stanley tumbler':score>=65?'travel mug':score>=45?'insulated water bottle':score>=25?'coffee mug':score>=10?'vase':'cat'};
   $('aresult').innerHTML=cardHTML(x);liven($('aresult'),x);
   confetti(TIERS[tier].c,Math.round(14+tier*tier*0.45));
   if(tier>=12&&!still)$('aresult').querySelector('.cw').classList.add('quake');
