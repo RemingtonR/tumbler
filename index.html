@@ -527,9 +527,14 @@ addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.
   const r=c.getBoundingClientRect();tgt.x=((e.clientX-r.left)/r.width-.5)*2;tgt.y=((e.clientY-r.top)/r.height-.5)*2;lastIn=performance.now()},{passive:true});
 addEventListener('deviceorientation',e=>{if(e.gamma==null)return;
   tgt.x=Math.max(-1,Math.min(1,e.gamma/25));tgt.y=Math.max(-1,Math.min(1,(e.beta-45)/25));lastIn=performance.now()},{passive:true});
-// iPhones only share tilt after asking; ask once, on the first tap of the camera button.
-$('snapLbl').addEventListener('click',()=>{const D=window.DeviceOrientationEvent;
-  if(D&&typeof D.requestPermission==='function'&&!window.__askedTilt){window.__askedTilt=1;D.requestPermission().catch(()=>{})}});
+$('snapLbl').addEventListener('click',()=>{window.__snapTapped=1});
+// iPhones only share tilt after asking. Ask on a tap that is NOT the camera button:
+// a permission prompt there uses up the tap and the camera never opens on iOS.
+document.addEventListener('click',e=>{const D=window.DeviceOrientationEvent;
+  if(!D||typeof D.requestPermission!=='function'||window.__askedTilt)return;
+  if(e.target.closest('#snapLbl,#file,label,input'))return;
+  if(!e.target.closest('.cw,#stage,.tabs,#coll'))return;
+  window.__askedTilt=1;D.requestPermission().catch(()=>{})});
 
 function render(res,tier,img){
   const t=TIERS[tier],p=odds(res.score),x={t:tier,s:res.score,img,c:res.comment,o:res.object,d:Date.now()};
@@ -736,7 +741,7 @@ $('file').addEventListener('change',async e=>{
 
 // Cards saved before flavour text was stored get one now, picked from their match score.
 {let changed=false;coll.forEach((x,i)=>{if(!x.c){const pool=LINES.find(([min])=>x.s>=min)[1];x.c=pool[i%pool.length];changed=true}});if(changed)save()}
-if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&performance.now()<15000&&document.getElementById('stage').hidden&&!document.getElementById('result').innerHTML.trim()&&!document.getElementById('snapLbl').classList.contains('busy')){done=true;location.reload()}})}
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!window.__snapTapped&&document.visibilityState==='visible'&&performance.now()<15000&&document.getElementById('stage').hidden&&!document.getElementById('result').innerHTML.trim()&&!document.getElementById('snapLbl').classList.contains('busy')){done=true;location.reload()}})}
 drawColl();
 if(location.hash==='#collection'||location.hash==='#admin')show(location.hash.slice(1));
 }
