@@ -85,6 +85,25 @@ h2{font-size:24px;margin:28px 0 10px}
 .grid .rb figure{border-image:linear-gradient(135deg,#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff) 1;border-radius:0}
 .modal{position:fixed;inset:0;z-index:6;overscroll-behavior:contain;overflow-x:hidden;background:rgba(5,6,9,.85);display:grid;place-items:center;padding:16px;overflow-y:auto}
 .modal[hidden]{display:none}
+.win{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:20px;overflow-y:auto;overscroll-behavior:contain;background:#07080c}
+.win[hidden]{display:none}
+.wbg{position:fixed;inset:-50%;background:conic-gradient(from 0deg,#3a1022,#3a2a08,#0c3020,#0b2a3c,#24103c,#3a1022);opacity:.75;animation:wspin 60s linear infinite;pointer-events:none}
+.wbg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(7,8,12,.2),rgba(7,8,12,.85) 45%)}
+@keyframes wspin{to{transform:rotate(360deg)}}
+.wsparks{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.wsparks i{position:absolute;bottom:-12px;left:var(--x);width:var(--z);height:var(--z);border-radius:50%;background:hsl(var(--h) 90% 75%);box-shadow:0 0 10px 2px hsl(var(--h) 90% 60% / .6);opacity:0;animation:wrise var(--d) ease-in-out var(--dl) infinite}
+@keyframes wrise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}85%{opacity:.6}100%{transform:translateY(-105vh) translateX(var(--sx));opacity:0}}
+.wbox{position:relative;width:100%;max-width:420px;text-align:center;animation:wup 1.2s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes wup{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:none}}
+.wkick{margin:0;color:#ffd27a;font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:14px}
+.wtitle{margin:6px 0 10px;font-family:'Lilita One',Fredoka,system-ui,sans-serif;font-weight:400;font-size:clamp(48px,15vw,72px);line-height:1;background:linear-gradient(90deg,#ff2b5e,#ffb000,#2fbf71,#2fb4f0,#a64dff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #1a0d14) drop-shadow(0 0 18px rgba(255,176,0,.35))}
+.wmsg{font-size:18px;line-height:1.45;margin:0 0 16px;color:#eef0f4}
+.wphotos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px}
+.wphotos img{width:62px;height:62px;object-fit:cover;border-radius:12px;border:3px solid #ffb000;box-shadow:0 0 14px rgba(255,43,94,.35);opacity:0;animation:wpop .6s ease-out both}
+.wphotos img:nth-child(5n+1){border-color:#ff2b5e}.wphotos img:nth-child(5n+2){border-color:#ffb000}.wphotos img:nth-child(5n+3){border-color:#2fbf71}.wphotos img:nth-child(5n+4){border-color:#2fb4f0}.wphotos img:nth-child(5n){border-color:#a64dff}
+@keyframes wpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.wstats{color:var(--soft);font-size:15px;margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){.wbg,.wsparks i,.wbox,.wphotos img{animation:none!important;opacity:1}.wsparks{display:none}}
 .modal .crays{display:none}
 .mbox{position:relative;width:100%;max-width:420px;margin:auto}
 .mclose{position:absolute;top:-8px;right:-8px;z-index:3;width:44px;min-height:44px;padding:0;font-size:28px;line-height:1;background:var(--panel);color:var(--ink);border:2px solid var(--line)}
@@ -306,7 +325,7 @@ h2{font-size:24px;margin:28px 0 10px}
 <section id="view-admin" hidden>
 <h1>Admin</h1>
 <p class="sub">Preview any rarity. Test pulls are never added to the collection.</p>
-<div class="acts"><label class="ghost btn"><input type="checkbox" id="aplay" checked> Play the reveal</label><button class="ghost" id="aphoto">Use sample photo</button></div>
+<div class="acts"><label class="ghost btn"><input type="checkbox" id="aplay" checked> Play the reveal</label><button class="ghost" id="aphoto">Use sample photo</button><button class="ghost" id="awin">Preview win screen</button></div>
 <div class="tgrid" id="atiers"></div>
 <div id="aresult"></div>
 </section>
@@ -314,6 +333,7 @@ h2{font-size:24px;margin:28px 0 10px}
 <section id="view-coll" hidden>
 <h1>Collection</h1>
 <p class="sub" id="csum"></p>
+<div class="acts" id="wonrow" hidden><button class="ghost trophy" id="wagain">🏆 See your win screen</button></div>
 <div id="coll"></div>
 <p class="note" id="empty">Nothing yet. Go find a tumbler!</p>
 <div class="acts"><button class="ghost danger" id="delall">Delete collection</button></div>
@@ -326,6 +346,17 @@ h2{font-size:24px;margin:28px 0 10px}
 </div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Card">
   <div class="mbox"><button class="mclose" id="mclose" aria-label="Close">×</button><div id="mcard"></div></div>
+</div>
+<div class="win" id="win" hidden role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div class="wbg"></div><div class="wsparks" id="wsparks" aria-hidden="true"></div>
+  <div class="wbox">
+    <p class="wkick">Collection goal reached</p>
+    <h2 class="wtitle" id="wt">You did it!</h2>
+    <p class="wmsg" id="wmsg"></p>
+    <div class="wphotos" id="wphotos"></div>
+    <p class="wstats" id="wstats"></p>
+    <div class="acts"><button class="big" id="wclose">Keep collecting</button></div>
+  </div>
 </div>
 <div class="stage" id="stage" hidden>
   <div class="stars-bg"></div><div class="srays"></div><div class="sbg"></div>
@@ -568,6 +599,7 @@ function drawColl(){
       items.map(([x,i])=>`<button data-i="${i}" class="${t>=16?'rb':''} ${cnt(x)>1?'stacked':''}" aria-label="${TIERS[t].n}, ${x.s}% match${cnt(x)>1?', '+cnt(x)+' copies':''}"><figure style="--c:${TIERS[t].c}"><img src="${x.img}" alt="">${cnt(x)>1?`<span class="stack">×${cnt(x)}</span>`:''}<figcaption>${x.s}%</figcaption></figure></button>`).join('')+'</div>';
   }
   $('coll').innerHTML=h;
+  $('wonrow').hidden=!hasWon();
 }
 $('coll').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)openCard(+b.dataset.i,b)});
 let opener=null;
@@ -591,7 +623,7 @@ $('delall').onclick=()=>{
 function closeConfirm(){$('confirm').hidden=true;document.body.classList.remove('locked');$('delall').focus({preventScroll:true})}
 $('cno').onclick=closeConfirm;
 $('confirm').addEventListener('click',e=>{if(e.target===$('confirm'))closeConfirm()});
-$('cyes').onclick=()=>{coll=[];save();drawColl();closeConfirm()};
+$('cyes').onclick=()=>{coll=[];localStorage.removeItem('tg-won');save();drawColl();closeConfirm()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('confirm').hidden)closeConfirm()});
 
 // Re-rolls of the same photo that land on the same tier stack into one entry with a count.
@@ -604,6 +636,27 @@ function addCard(x){
 }
 function mergeDupes(){const out=[];for(const x of coll){const y=out.find(z=>z.t===x.t&&z.img===x.img);if(y){y.n=cnt(y)+cnt(x);y.l=Math.max(y.l||y.d||0,x.d||0);if(x.s>y.s)y.s=x.s}else out.push(x)}
   const ch=out.length!==coll.length;coll=out;return ch}
+// Win screen: 5 different photos at Beyond Comprehension, or 10 Beyond Comprehension cards in all.
+const TOP=TIERS.length-1;
+function bcStats(list){const e=list.filter(x=>x.t===TOP);return {u:e.length,n:e.reduce((a,x)=>a+cnt(x),0),imgs:e.map(x=>x.img)}}
+const hasWon=()=>{const b=bcStats(coll);return b.u>=5||b.n>=10};
+function showWin(preview){
+  const b=bcStats(coll);
+  const imgs=b.imgs.length?b.imgs:[sampleImg()];
+  $('wmsg').textContent=preview&&!hasWon()?'This is what shows when the goal is reached: 5 different photos at Beyond Comprehension, or 10 Beyond Comprehension cards in all.'
+    :b.u>=5?(b.u===5?'Five':b.u)+' different photos made it all the way to Beyond Comprehension. That is a proper tumbler collection. Well done.'
+    :(b.n===10?'Ten':b.n)+' Beyond Comprehension cards. That tumbler has more than earned its place on the shelf. Well done.';
+  $('wphotos').innerHTML=imgs.slice(0,10).map((src,i)=>`<img src="${src}" alt="" style="animation-delay:${0.6+i*0.25}s">`).join('');
+  const N=total();
+  $('wstats').textContent=`${b.n} Beyond Comprehension card${b.n===1?'':'s'} · ${b.u} unique · ${N} card${N===1?'':'s'} in all`;
+  $('wsparks').innerHTML=Array.from({length:22},(_,i)=>`<i style="--x:${(i*41+7)%100}%;--z:${4+(i*3)%6}px;--h:${(i*67)%360};--d:${7+(i*5)%6}s;--dl:${-((i*17)%70)/10}s;--sx:${((i*29)%60)-30}px"></i>`).join('');
+  $('win').hidden=false;document.body.classList.add('locked');$('wclose').focus({preventScroll:true});
+  buzz([120,80,120,80,260]);
+}
+function closeWin(){$('win').hidden=true;$('wsparks').innerHTML='';document.body.classList.remove('locked')}
+$('wclose').onclick=closeWin;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
+$('wagain').onclick=()=>showWin(false);
 function save(){
   for(;;){try{localStorage.setItem('tg-coll2',JSON.stringify(coll));return}catch(e){if(coll.length<2)return;dropOne()}}
 }
@@ -647,6 +700,7 @@ function sampleImg(){
   return samplePhoto=c.toDataURL('image/jpeg',.85);
 }
 let useSample=false;
+$('awin').onclick=()=>showWin(true);
 $('aphoto').onclick=()=>{useSample=!useSample;$('aphoto').textContent=useSample?'Use latest photo':'Use sample photo'};
 let aBusy=false;
 $('atiers').addEventListener('click',async e=>{
@@ -738,7 +792,9 @@ async function pull(res,img,reroll){
   $('status').textContent='';
   await reveal(tier);
   const x=render(res,tier,img);
+  const wasWon=hasWon();
   const y=addCard(x);while(coll.length>80)dropOne();save();drawColl();
+  if(!wasWon&&hasWon()&&!localStorage.getItem('tg-won')){localStorage.setItem('tg-won','1');setTimeout(()=>showWin(false),900)}
   if(cnt(y)>1){const r=document.querySelector('#result .row');r&&r.insertAdjacentHTML('beforeend',`<span class="dup">×${cnt(y)} in collection</span>`)}
 }
 
