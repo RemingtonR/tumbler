@@ -166,10 +166,10 @@ h2{font-size:24px;margin:28px 0 10px}
 .tier.slamin{animation:slam .8s cubic-bezier(.2,1.5,.4,1)}
 /* top-tier holo cards */
 .cw.tilt{transform:rotateY(calc(var(--tx,0)*var(--ti,9deg))) rotateX(calc(var(--ty,0)*-1*var(--ti,9deg)));transform-style:preserve-3d}
-.banner{position:relative;z-index:2;display:grid;grid-template-columns:var(--iw,60px) minmax(0,1fr) var(--iw,60px);align-items:center;gap:4px;margin:0 0 10px;padding:8px 6px;min-height:50px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#14161c),#14161c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
-.cname{grid-column:2;text-align:center;font-weight:800;font-size:21px;line-height:1.15;letter-spacing:.2px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.55),0 0 14px color-mix(in srgb,var(--c) 65%,transparent);text-wrap:balance}
+.banner{position:relative;z-index:2;display:block;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#14161c),#14161c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.cname{display:block;text-align:center;font-weight:800;font-size:21px;line-height:1.15;letter-spacing:.2px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.55),0 0 14px color-mix(in srgb,var(--c) 65%,transparent);text-wrap:balance}
 .abbr{font-family:'Lilita One',Fredoka,system-ui,sans-serif;letter-spacing:1px}
-.ticon{grid-column:3;justify-self:end;height:63px;margin:-22px -20px -18px -14px;overflow:visible;flex:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
+.ticon{position:absolute;right:-8px;top:calc(100% - 22px);z-index:3;height:84px;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55)) drop-shadow(0 0 8px color-mix(in srgb,var(--c) 60%,transparent))}
 .ph{position:relative;border-radius:14px;overflow:hidden}
 .foil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;
  background:repeating-linear-gradient(115deg,#ff2b5e 0%,#ffb000 7%,#2fbf71 14%,#2fb4f0 21%,#a64dff 28%,#ff2b5e 35%);
@@ -212,6 +212,18 @@ h2{font-size:24px;margin:28px 0 10px}
 .fx-19 .pt{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px hsl(calc(var(--d)*90deg) 90% 65%);left:50%;top:35%;--pa:orbit;animation-timing-function:linear}
 @keyframes orbit{from{transform:rotate(0) translateX(calc(var(--s)*150px)) rotate(0)}to{transform:rotate(360deg) translateX(calc(var(--s)*150px)) rotate(-360deg)}}
 .fx .quote,.fx .row,.fx .tnum{position:relative;z-index:2}
+/* Full-art cards (top 5 tiers): the photo fills the card, text floats on a dark fade */
+.card.full{display:flex;flex-direction:column;aspect-ratio:63/88}
+.card.full .ph{position:absolute;inset:0;border-radius:inherit;z-index:0}
+.card.full .ph img{height:100%;aspect-ratio:auto;border-radius:0}
+.card.full .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,9,12,.6) 0%,rgba(8,9,12,0) 20%,rgba(8,9,12,0) 40%,rgba(8,9,12,.8) 62%,rgba(8,9,12,.94) 78%,rgba(8,9,12,.97) 100%)}
+.card.full .fsp{flex:1 1 auto;min-height:60px}
+.card.full>:not(.ph):not(.pt):not(.fsp){position:relative;z-index:2}
+.card.full .banner{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 40%,rgba(14,16,22,.5)),rgba(14,16,22,.45));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card.full:not(.rainbow) .tier,.card.full .tnum,.card.full .quote,.card.full .row{text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.card.full .tnum{color:#d6dae2}
+.card.full.rainbow .tier{filter:drop-shadow(0 2px 4px rgba(0,0,0,.9))}
+
 /* top-tier reveal backgrounds */
 .sbg{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none;overflow:hidden}
 .sbg::before,.sbg::after{content:"";position:absolute;inset:-20%}
@@ -476,14 +488,15 @@ function iconSVG(tier){
   const stops=tier===19?'<stop offset="0" stop-color="#fff3a0"/><stop offset=".3" stop-color="#ff5c8a"/><stop offset=".55" stop-color="#ffb000"/><stop offset=".75" stop-color="#2fbf71"/><stop offset="1" stop-color="#2f6cf0"/>'
     :`<stop offset="0" stop-color="${shade(c,.75)}"/><stop offset=".45" stop-color="${shade(c,.15)}"/><stop offset="1" stop-color="${shade(c,-.45)}"/>`;
   const t=`x="${w/2}" y="44" text-anchor="middle" class="abbr" font-size="44"`;
-  return `<svg class="ticon" viewBox="0 0 ${w} 56" style="width:${w*1.12}px" aria-label="${TIERS[tier].n}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity=".15"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g transform="rotate(-6 ${w/2} 28) skewX(-10)"><text ${t} fill="#1a0d14" stroke="#1a0d14" stroke-width="10" stroke-linejoin="round" transform="translate(2 3)">${ab}</text><text ${t} fill="none" stroke="#1a0d14" stroke-width="9" stroke-linejoin="round">${ab}</text><text ${t} fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">${ab}</text><text ${t} fill="url(#${id})">${ab}</text><text ${t} fill="url(#${id}s)">${ab}</text></g></svg>`;
+  return `<svg class="ticon" viewBox="0 0 ${w} 56" style="width:${w*1.5}px" aria-label="${TIERS[tier].n}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity=".15"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g transform="rotate(-6 ${w/2} 28) skewX(-10)"><text ${t} fill="#1a0d14" stroke="#1a0d14" stroke-width="10" stroke-linejoin="round" transform="translate(2 3)">${ab}</text><text ${t} fill="none" stroke="#1a0d14" stroke-width="9" stroke-linejoin="round">${ab}</text><text ${t} fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">${ab}</text><text ${t} fill="url(#${id})">${ab}</text><text ${t} fill="url(#${id}s)">${ab}</text></g></svg>`;
 }
 // One card's markup, shared by the fresh pull and the collection pop-up.
 function cardHTML(x,extra){
   const tier=x.t,t=TIERS[tier];
-  return `<div class="cw ${tier>=5?'tilt':''}" style="--c:${t.c};--ti:${tier>=15?9:tier>=11?7:5}deg">${tier>=4?'<div class="crays"></div>':''}<div class="card ${tier>=7?'glow':''} ${tier>=8?'shine':''} ${tier>=19?'rainbow':''} ${tier>=15?'fx fx-'+tier:''}" style="--c:${t.c}">
-    <div class="banner" style="--iw:${Math.round((30+ABBR[tier].length*30)*1.12-34)}px"><span class="cname">${esc(cardName(x))}</span>${iconSVG(tier)}</div>
+  return `<div class="cw ${tier>=5?'tilt':''}" style="--c:${t.c};--ti:${tier>=15?9:tier>=11?7:5}deg">${tier>=4?'<div class="crays"></div>':''}<div class="card ${tier>=7?'glow':''} ${tier>=8?'shine':''} ${tier>=19?'rainbow':''} ${tier>=15?'fx fx-'+tier+' full':''}" style="--c:${t.c}">
+    <div class="banner"><span class="cname">${esc(cardName(x))}</span>${iconSVG(tier)}</div>
     <div class="ph"><img src="${x.img}" alt="Photo on the card">${tier>=5?`<i class="foil ${foilOf(tier)}"></i>`:''}</div>
+    ${tier>=15?'<div class="fsp"></div>':''}
     <p class="tier ${tier>=8?'slamin':''}">${t.n}</p><p class="tnum">Tier ${tier+1} of ${TIERS.length}${tier>=5?' · '+FOIL_NAME[foilOf(tier)]:''}</p><div class="pips" aria-hidden="true">${TIERS.map((y,i)=>`<i style="${i<=tier?'background:'+y.c:''}"></i>`).join('')}</div>
     ${x.c?`<p class="quote">${esc(x.c)}</p>`:''}
     <div class="meter"><i class="bar"></i></div>
