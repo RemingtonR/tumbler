@@ -550,7 +550,7 @@ function cardHTML(x,extra){
 }
 function liven(root,x){
   const card=root.querySelector('.card');tiltOn();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelector('.bar').style.width=x.s+'%'));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=root.querySelector('.bar');if(b)b.style.width=x.s+'%'}));
   if(x.t>=15)card.insertAdjacentHTML('beforeend',Array.from({length:16},(_,i)=>`<i class="pt" style="--x:${(i*37+11)%96+2}%;--y:${(i*53+7)%90+4}%;--d:${2+((i*7)%10)/4}s;--dl:${-((i*13)%30)/10}s;--s:${.6+((i*11)%10)/12}"></i>`).join(''));
   else if(x.t>=12)card.insertAdjacentHTML('beforeend',Array.from({length:10},()=>`<i class="spark" style="left:${5+Math.random()*90}%;top:${5+Math.random()*85}%;--d:${1.4+Math.random()*1.8}s;animation-delay:${-Math.random()*3}s"></i>`).join(''));
 }
@@ -612,14 +612,18 @@ function drawColl(){
 }
 $('coll').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)openCard(+b.dataset.i,b)});
 let opener=null;
+// Android's back button/gesture closes an open card or dialog instead of leaving the app.
+function ovOpen(){if(!(history.state&&history.state.ov)){try{history.pushState({ov:1},'',location.href)}catch(e){}}}
+function ovClose(){if(history.state&&history.state.ov){try{history.back()}catch(e){}}}
+addEventListener('popstate',()=>{closeWin(true);closeCard(true);closeConfirm(true)});
 function openCard(i,from){
   const x=coll[i];if(!x)return;opener=from;
   const d=x.d?new Date(x.d).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}):'';
   $('mcard').innerHTML=cardHTML(x,(d?`<p class="mdate">Pulled ${d}${cnt(x)>1?` · ×${cnt(x)} copies`:''}</p>`:''));
   liven($('mcard'),x);
-  $('modal').hidden=false;document.body.classList.add('locked');$('mclose').focus({preventScroll:true});
+  $('modal').hidden=false;document.body.classList.add('locked');ovOpen();$('mclose').focus({preventScroll:true});
 }
-function closeCard(){$('modal').hidden=true;$('mcard').innerHTML='';document.body.classList.remove('locked');opener&&opener.focus({preventScroll:true})}
+function closeCard(pop){if($('modal').hidden)return;if(pop!==true)ovClose();$('modal').hidden=true;$('mcard').innerHTML='';document.body.classList.remove('locked');opener&&opener.focus({preventScroll:true})}
 $('mclose').onclick=closeCard;
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeCard()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeCard()});
@@ -627,9 +631,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeCard
 // Delete the whole collection, behind an in-page confirmation.
 $('delall').onclick=()=>{
   $('cq').textContent=total()===1?'Delete your only card?':`Delete all ${total()} cards?`;
-  $('confirm').hidden=false;document.body.classList.add('locked');$('cno').focus({preventScroll:true});
+  $('confirm').hidden=false;document.body.classList.add('locked');ovOpen();$('cno').focus({preventScroll:true});
 };
-function closeConfirm(){$('confirm').hidden=true;document.body.classList.remove('locked');$('delall').focus({preventScroll:true})}
+function closeConfirm(pop){if($('confirm').hidden)return;if(pop!==true)ovClose();$('confirm').hidden=true;document.body.classList.remove('locked');$('delall').focus({preventScroll:true})}
 $('cno').onclick=closeConfirm;
 $('confirm').addEventListener('click',e=>{if(e.target===$('confirm'))closeConfirm()});
 $('cyes').onclick=()=>{coll=[];localStorage.removeItem('tg-won');save();drawColl();closeConfirm()};
@@ -658,10 +662,10 @@ function showWin(preview){
   const N=total();
   $('wstats').textContent='';
   $('wsparks').innerHTML=Array.from({length:22},(_,i)=>`<i style="--x:${(i*41+7)%100}%;--z:${4+(i*3)%6}px;--h:${(i*67)%360};--d:${7+(i*5)%6}s;--dl:${-((i*17)%70)/10}s;--sx:${((i*29)%60)-30}px"></i>`).join('');
-  $('win').hidden=false;document.body.classList.add('locked');$('wclose').focus({preventScroll:true});
+  $('win').hidden=false;document.body.classList.add('locked');ovOpen();$('wclose').focus({preventScroll:true});
   buzz([120,80,120,80,260]);
 }
-function closeWin(){$('win').hidden=true;$('wsparks').innerHTML='';document.body.classList.remove('locked')}
+function closeWin(pop){if($('win').hidden)return;if(pop!==true)ovClose();$('win').hidden=true;$('wsparks').innerHTML='';document.body.classList.remove('locked')}
 $('wclose').onclick=closeWin;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
 $('wagain').onclick=()=>showWin(false);
@@ -796,7 +800,7 @@ async function reveal(tier){
 }
 
 async function pull(res,img,reroll){
-  $('again')&&($('again').disabled=true);
+  $('again')&&($('again').disabled=true);if(reroll)$('snapLbl').classList.add('busy');
   $('machine').classList.add('shake');$('status').textContent='Shuffling the deck...';
   await wait(800);
   $('machine').classList.remove('shake');
@@ -806,6 +810,7 @@ async function pull(res,img,reroll){
   const x=render(res,tier,img);
   const wasWon=hasWon();
   const y=addCard(x);while(coll.length>80)dropOne();save();drawColl();
+  if(reroll)$('snapLbl').classList.remove('busy');
   if(!wasWon&&hasWon()&&!localStorage.getItem('tg-won')){localStorage.setItem('tg-won','1');setTimeout(()=>showWin(false),900)}
   if(cnt(y)>1){const r=document.querySelector('#result .row');r&&r.insertAdjacentHTML('beforeend',`<span class="dup">×${cnt(y)} in collection</span>`)}
 }
@@ -828,6 +833,8 @@ $('file').addEventListener('change',async e=>{
 // Cards saved before flavour text was stored get one now, picked from their match score.
 {let changed=mergeDupes();coll.forEach((x,i)=>{if(!x.c){const pool=LINES.find(([min])=>x.s>=min)[1];x.c=pool[i%pool.length];changed=true}});if(changed)save()}
 if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!window.__snapTapped&&document.visibilityState==='visible'&&performance.now()<15000&&document.getElementById('stage').hidden&&!document.getElementById('result').innerHTML.trim()&&!document.getElementById('snapLbl').classList.contains('busy')){done=true;location.reload()}})}
+// Ask Chrome to keep the collection and the cached model, so a storage clean-up doesn't wipe them.
+if(location.hostname.endsWith('github.io')&&navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
 drawColl();
 if(location.hash==='#collection'||location.hash==='#admin')show(location.hash.slice(1));
 }
