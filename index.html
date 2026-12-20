@@ -331,7 +331,7 @@ h2{font-size:24px;margin:28px 0 10px}
 <section id="view-admin" hidden>
 <h1>Admin</h1>
 <p class="sub">Preview any rarity. Test pulls are never added to the collection.</p>
-<div class="acts"><label class="ghost btn"><input type="checkbox" id="aplay" checked> Play the reveal</label><button class="ghost" id="aphoto">Use sample photo</button><button class="ghost" id="awin">Preview win screen</button></div>
+<div class="acts"><label class="ghost btn"><input type="checkbox" id="aplay" checked> Play the reveal</label><button class="ghost" id="aphoto">Use sample photo</button><button class="ghost" id="awin">Preview win screen</button><button class="ghost" id="asim">Simulate the winning pull</button></div>
 <div class="tgrid" id="atiers"></div>
 <div id="aresult"></div>
 </section>
@@ -709,19 +709,23 @@ let useSample=false;
 $('awin').onclick=()=>showWin(true);
 $('aphoto').onclick=()=>{useSample=!useSample;$('aphoto').textContent=useSample?'Use latest photo':'Use sample photo'};
 let aBusy=false;
-$('atiers').addEventListener('click',async e=>{
-  const b=e.target.closest('button[data-t]');if(!b||aBusy)return;aBusy=true;
-  const tier=+b.dataset.t,score=Math.min(100,tier*5+3);
+$('atiers').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)adminPull(+b.dataset.t,$('aplay').checked)});
+// Plays the last Beyond Comprehension pull and then the win screen, as the player would see it.
+// Nothing is saved and the real win state is left alone.
+$('asim').onclick=async()=>{if(aBusy)return;if(await adminPull(TIERS.length-1,true)){await wait(900);showWin(false)}};
+async function adminPull(tier,play){
+  if(aBusy)return false;aBusy=true;
+  const score=Math.min(100,tier*5+3);
   const img=(!useSample&&coll[0]&&coll[0].img)||sampleImg();
   $('aresult').innerHTML='';
-  if($('aplay').checked)await reveal(tier);
+  if(play)await reveal(tier);
   const x={t:tier,s:score,img,c:pickLine(score),d:Date.now(),o:score>=85?'Stanley tumbler':score>=65?'travel mug':score>=45?'insulated water bottle':score>=25?'coffee mug':score>=10?'vase':'cat'};
   $('aresult').innerHTML=cardHTML(x);liven($('aresult'),x);
   confetti(TIERS[tier].c,Math.round(14+tier*tier*0.45));
   if(tier>=12&&!still)$('aresult').querySelector('.cw').classList.add('quake');
   $('aresult').scrollIntoView({block:'start',behavior:'instant'});
-  aBusy=false;
-});
+  aBusy=false;return true;
+}
 addEventListener('hashchange',()=>show(location.hash.slice(1)||'draw'));
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
