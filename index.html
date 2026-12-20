@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
 --bg:#111318;--panel:#1b1e25;--ink:#f1f2f5;--soft:#9aa1ae;
@@ -168,8 +168,8 @@ h2{font-size:24px;margin:28px 0 10px}
 .cw.tilt{transform:rotateY(calc(var(--tx,0)*var(--ti,9deg))) rotateX(calc(var(--ty,0)*-1*var(--ti,9deg)));transform-style:preserve-3d}
 .banner{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:6px 6px 6px 14px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#14161c),#14161c);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
 .cname{font-weight:700;font-size:19px;line-height:1.2}
-.abbr{font-family:'Cinzel Decorative',Georgia,serif;font-weight:900;letter-spacing:-.5px}
-.ticon{width:44px;height:44px;flex:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
+.abbr{font-family:'Lilita One',Fredoka,system-ui,sans-serif;letter-spacing:1px}
+.ticon{height:46px;margin:-14px -4px -10px 0;overflow:visible;flex:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
 .ph{position:relative;border-radius:14px;overflow:hidden}
 .foil{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;
  background:repeating-linear-gradient(115deg,#ff2b5e 0%,#ffb000 7%,#2fbf71 14%,#2fb4f0 21%,#a64dff 28%,#ff2b5e 35%);
@@ -466,13 +466,17 @@ function cardName(x){
   if(pre.endsWith(' a')){pre=pre.slice(0,-2);return pre+' '+(proper?'':/^[aeiou]/i.test(obj)?'an ':'a ')+titleCase(obj)}
   return pre+' '+titleCase(obj);
 }
-// Tier icon: the shape grows with rarity (circle, diamond, shield, star, crown), with the tier's initials in a decorative font.
+// Tier initials: chunky, tilted, glossy letters with a dark outline and a light inner
+// stroke, coloured from light to the tier colour to dark.
 const ABBR=['C','U','R','SR','UR','E','H','L','M','A','D','Ce','Co','T','Et','P','O','Ub','I','BC'];
-const ICON=['<circle cx="20" cy="20" r="16"/>','<path d="M20 3 37 20 20 37 3 20z"/>','<path d="M20 3 35 9v11c0 9-6.5 15-15 17C11.5 35 5 29 5 20V9z"/>',
- '<path d="M20 2l4.5 9.2 10.1-1.5-5.6 8.3 5.6 8.3-10.1-1.5L20 34l-4.5-9.2-10.1 1.5 5.6-8.3-5.6-8.3 10.1 1.5z"/>','<path d="M4 13l8 6 8-12 8 12 8-6-3 21H7z"/>'];
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.round(amt>0?v+(255-v)*amt:v*(1+amt));return `rgb(${f(r)},${f(g)},${f(b)})`}
 function iconSVG(tier){
-  const g=Math.min(4,Math.floor(tier/4)),fill=tier===19?'url(#rbw)':TIERS[tier].c;
-  return `<svg class="ticon" viewBox="0 0 40 40" aria-label="${TIERS[tier].n}">${tier===19?'<defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2b5e"/><stop offset=".3" stop-color="#ffb000"/><stop offset=".55" stop-color="#2fbf71"/><stop offset=".8" stop-color="#2fb4f0"/><stop offset="1" stop-color="#a64dff"/></linearGradient></defs>':''}<defs><linearGradient id="ink${tier}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e0b84a"/></linearGradient></defs><g fill="${fill}" stroke="rgba(255,255,255,.85)" stroke-width="1.5">${ICON[g]}</g><text x="${/R$/.test(ABBR[tier])?18.5:20}" y="${g===4?30:g===2?24.5:25.5}" text-anchor="middle" class="abbr" font-size="${ABBR[tier].length>1?(g===3?9.5:11.5):(g===3?13:16)}" fill="url(#ink${tier})" stroke="rgba(0,0,0,.55)" stroke-width="1.2" paint-order="stroke">${ABBR[tier]}</text></svg>`;
+  const ab=ABBR[tier],c=TIERS[tier].c,w=30+ab.length*30,id='tg'+tier+'_'+Math.random().toString(36).slice(2,7);
+  const stops=tier===19?'<stop offset="0" stop-color="#fff3a0"/><stop offset=".3" stop-color="#ff5c8a"/><stop offset=".55" stop-color="#ffb000"/><stop offset=".75" stop-color="#2fbf71"/><stop offset="1" stop-color="#2f6cf0"/>'
+    :`<stop offset="0" stop-color="${shade(c,.75)}"/><stop offset=".45" stop-color="${shade(c,.15)}"/><stop offset="1" stop-color="${shade(c,-.45)}"/>`;
+  const t=`x="${w/2}" y="44" text-anchor="middle" class="abbr" font-size="44"`;
+  return `<svg class="ticon" viewBox="0 0 ${w} 56" style="width:${w*0.82}px" aria-label="${TIERS[tier].n}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity=".15"/><stop offset=".46" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g transform="rotate(-6 ${w/2} 28) skewX(-10)"><text ${t} fill="#1a0d14" stroke="#1a0d14" stroke-width="10" stroke-linejoin="round" transform="translate(2 3)">${ab}</text><text ${t} fill="none" stroke="#1a0d14" stroke-width="9" stroke-linejoin="round">${ab}</text><text ${t} fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round">${ab}</text><text ${t} fill="url(#${id})">${ab}</text><text ${t} fill="url(#${id}s)">${ab}</text></g></svg>`;
 }
 // One card's markup, shared by the fresh pull and the collection pop-up.
 function cardHTML(x,extra){
